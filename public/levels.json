@@ -1,0 +1,5411 @@
+{
+  "version": 1,
+  "story": {
+    "title": "Missione Alba — Il diario del Prof. Netto",
+    "epilogue": "Missione Alba compiuta.\nIl diario del Prof. Netto si chiude qui.\n\n— G."
+  },
+  "worlds": [
+    {
+      "id": 1,
+      "name": "Orbita bassa",
+      "short": "Orbita",
+      "chapter": "Sequenza",
+      "accent": "#6ccbff",
+      "intro": "Missione Alba. Il Prof. Netto è partito. Da Terra, i suoi studenti pilotano la sonda L-07.",
+      "planet": {
+        "hue": "#2d6cff",
+        "hue2": "#8fd4ff",
+        "ring": false
+      }
+    },
+    {
+      "id": 2,
+      "name": "Cintura di asteroidi",
+      "short": "Cintura",
+      "chapter": "Cicli",
+      "accent": "#a78bfa",
+      "intro": "La cintura di asteroidi è una questione di ritmo: chi ripete bene, passa.",
+      "planet": {
+        "hue": "#6d4cff",
+        "hue2": "#d1a6ff",
+        "ring": true
+      }
+    },
+    {
+      "id": 3,
+      "name": "Orbite instabili",
+      "short": "Orbite",
+      "chapter": "Sensori e decisioni",
+      "accent": "#5fe8c4",
+      "intro": "Marte è vicino, ma l’orbita è instabile. Il Prof. Netto comincia a fidarsi dei sensori.",
+      "planet": {
+        "hue": "#0f8f9a",
+        "hue2": "#8af5e1",
+        "ring": false
+      }
+    },
+    {
+      "id": 4,
+      "name": "Spazio profondo",
+      "short": "Deep space",
+      "chapter": "Procedure",
+      "accent": "#ffb454",
+      "intro": "Prima della discesa servono procedure sicure. Il Professore smette di dire cosa fare e comincia a farsi chiamare.",
+      "planet": {
+        "hue": "#ff8e3c",
+        "hue2": "#ffe0a3",
+        "ring": true
+      }
+    },
+    {
+      "id": 5,
+      "name": "Orizzonte di luce",
+      "short": "Orizzonte",
+      "chapter": "Sfide di trasferimento",
+      "accent": "#ff8f6b",
+      "intro": "L’ultimo miglio, poi il suolo. La luce che guida il Prof. Netto è quella accesa dai suoi studenti.",
+      "planet": {
+        "hue": "#c9512d",
+        "hue2": "#ffb07a",
+        "ring": false
+      }
+    }
+  ],
+  "levels": [
+    {
+      "id": "s01-primo-contatto",
+      "world": 1,
+      "name": "Primo contatto",
+      "chapter": "Sequenza",
+      "summary": "Muovi la sonda e accendi i primi due fari sul bordo della piattaforma.",
+      "log": "«L-07 è la vostra mano. La mia, per ora, trema.»",
+      "objective": "Accendi i 2 fari della piattaforma.",
+      "concept": {
+        "title": "Istruzioni in sequenza",
+        "badge": "01 · Sequenza",
+        "body": "Il computer esegue i blocchi uno dopo l’altro, dall’alto in basso. Ogni blocco diventa una riga di Python.",
+        "snippet": "avanti()\naccendi()"
+      },
+      "tools": [
+        "avanti",
+        "accendi"
+      ],
+      "conditions": [],
+      "tiles": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "start": {
+        "x": 0,
+        "y": 0,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "par": 4,
+      "par2": 6,
+      "difficulty": 1,
+      "solution": [
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "accendi"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "accendi"
+        }
+      ]
+    },
+    {
+      "id": "s02-curva-di-rotta",
+      "world": 1,
+      "name": "Curva di rotta",
+      "chapter": "Sequenza",
+      "summary": "La piattaforma svolta: ruota la sonda al momento giusto e raggiungi il faro in fondo.",
+      "log": "«Guardare lontano non serve, se non si sa dove girare.»",
+      "objective": "Accendi i 2 fari lungo il percorso a gomito.",
+      "concept": {
+        "title": "Girare a destra",
+        "badge": "02 · Sequenza",
+        "body": "gira_a_destra() ruota la sonda di 90° senza spostarla. Dopo la rotazione, avanti() la muove nella nuova direzione.",
+        "snippet": "gira_a_destra()\navanti()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "gira_a_sinistra"
+      ],
+      "conditions": [],
+      "tiles": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "start": {
+        "x": 0,
+        "y": 0,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "par": 7,
+      "par2": 9,
+      "difficulty": 1,
+      "solution": [
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "accendi"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "gira_a_destra"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "accendi"
+        }
+      ]
+    },
+    {
+      "id": "s13-bussola",
+      "world": 1,
+      "name": "Bussola",
+      "chapter": "Sequenza",
+      "summary": "La rotta cambia due volte: una a sinistra e una a destra. Scegli la rotazione giusta per raggiungere i fari.",
+      "log": "«Una bussola non dice dove andare: dice dove siete.»",
+      "objective": "Accendi i 3 fari seguendo la rotta a Z.",
+      "concept": {
+        "title": "Scegliere la rotazione",
+        "badge": "03 · Sequenza",
+        "body": "gira_a_sinistra() e gira_a_destra() ruotano la sonda di 90° in versi opposti. Il blocco «Gira a destra» o «Gira a sinistra» cambia la direzione dei passi successivi.",
+        "snippet": "gira_a_sinistra()\navanti()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "gira_a_sinistra"
+      ],
+      "conditions": [],
+      "tiles": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "start": {
+        "x": 0,
+        "y": 2,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "par": 10,
+      "par2": 13,
+      "difficulty": 2,
+      "solution": [
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "accendi"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "gira_a_sinistra"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "accendi"
+        },
+        {
+          "kind": "gira_a_destra"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "accendi"
+        }
+      ]
+    },
+    {
+      "id": "s14-scala-di-luce",
+      "world": 1,
+      "name": "Scala di luce",
+      "chapter": "Sequenza",
+      "summary": "Una scala di piattaforme sale, gira e riscende. Pianifica la sequenza e accendi un faro a ogni pianerottolo.",
+      "log": "«Ogni luce è un gradino. Uno alla volta.»",
+      "objective": "Accendi i 4 fari lungo la scala.",
+      "concept": {
+        "title": "Pianificare una sequenza",
+        "badge": "04 · Sequenza",
+        "body": "Prima di eseguire, leggi la rotta e scomponila in passi, svolte e accensioni. Ogni blocco è un’istruzione: l’ordine è parte della soluzione.",
+        "snippet": "avanti()\naccendi()\ngira_a_destra()\navanti()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "gira_a_sinistra"
+      ],
+      "conditions": [],
+      "tiles": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          2
+        ]
+      ],
+      "start": {
+        "x": 0,
+        "y": 3,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          4,
+          2
+        ]
+      ],
+      "par": 16,
+      "par2": 19,
+      "difficulty": 2,
+      "solution": [
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "accendi"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "gira_a_sinistra"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "accendi"
+        },
+        {
+          "kind": "gira_a_destra"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "accendi"
+        },
+        {
+          "kind": "gira_a_destra"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "accendi"
+        }
+      ]
+    },
+    {
+      "id": "s24-circuito-cieco",
+      "world": 1,
+      "name": "Il circuito cieco",
+      "chapter": "Sequenza",
+      "summary": "Un anello quadrato con quattro terminali esterni, uno per angolo, e otto fari da accendere. Nessun sensore, nessun ciclo: solo una rotta da contare passo per passo, scegliendo l'ordine giusto per non tornare indietro.",
+      "log": "«Il circuito non vede e non parla: sei tu a dovergli dire dove andare, blocco dopo blocco.»",
+      "objective": "Accendi gli 8 fari del circuito: i 4 angoli dell'anello e i 4 terminali esterni.",
+      "concept": {
+        "title": "Pianificare la rotta",
+        "badge": "05 · Sequenza",
+        "body": "Senza cicli né sensori, ogni passo va scritto per forza. Il trucco è scegliere l'ordine: parti dal terminale in alto, accendi l'angolo e infilati nel primo terminale, torna indietro e gira. Gli angoli si accendono mentre passi; i terminali esterni richiedono una deviazione di due passi. Contare prima sulla mappa fa risparmiare blocchi.",
+        "snippet": "# Un tratto del giro: dal terminale in alto all'angolo, poi avanti,\n# avanti, avanti, girati, accendi il terminale e torna indietro.\naccendi()\navanti()\ngira_a_sinistra()\naccendi()\navanti()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "gira_a_sinistra"
+      ],
+      "conditions": [],
+      "tiles": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "start": {
+        "x": 1,
+        "y": 0,
+        "dir": "S"
+      },
+      "beacons": [
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "par": 27,
+      "par2": 35,
+      "difficulty": 4,
+      "challenge": true,
+      "solution": [
+        {
+          "kind": "accendi"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "gira_a_sinistra"
+        },
+        {
+          "kind": "accendi"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "gira_a_destra"
+        },
+        {
+          "kind": "gira_a_destra"
+        },
+        {
+          "kind": "accendi"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "gira_a_sinistra"
+        },
+        {
+          "kind": "accendi"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "gira_a_destra"
+        },
+        {
+          "kind": "gira_a_destra"
+        },
+        {
+          "kind": "accendi"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "gira_a_sinistra"
+        },
+        {
+          "kind": "accendi"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "accendi"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "accendi"
+        }
+      ]
+    },
+    {
+      "id": "s25-scarabeo-di-luce",
+      "world": 1,
+      "name": "Lo scarabeo di luce",
+      "chapter": "Sequenza",
+      "summary": "Un corpo di cinque celle, due zampe per lato di lunghezza diversa: uno scarabeo di luce con simmetria centrale. Senza cicli, la rotta perfetta visita ogni punta e ogni giunzione senza un passo di troppo.",
+      "log": "«Lo scarabeo è simmetrico, ma la sonda no: se scegli male da che parte iniziare, ti tocca attraversare due volte il corpo.»",
+      "objective": "Accendi i 6 fari dello scarabeo: le quattro punte e le due giunzioni sul corpo.",
+      "concept": {
+        "title": "Rotte simmetriche",
+        "badge": "06 · Sequenza",
+        "body": "Lo scarabeo è identico se lo giri di mezzo giro, ma la partenza rompe la simmetria: il percorso più corto lascia per ultimo un ramo lontano e torna indietro dagli altri. Le giunzioni sul corpo sono fari anche loro: accendile quando passi, senza fermarti due volte. Conviene provare sulla mappa l'ordine delle quattro zampe prima di scrivere i blocchi.",
+        "snippet": "# Dalla giunzione di destra si esce, si accende la punta e si torna\n# indietro; poi si attraversa il corpo e si cerca la zampa successiva.\naccendi()\navanti()\navanti()\ngira_a_destra()\naccendi()\ngira_a_destra()\ngira_a_destra()\navanti()\navanti()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "gira_a_sinistra"
+      ],
+      "conditions": [],
+      "tiles": [
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "start": {
+        "x": 3,
+        "y": 3,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          2,
+          1
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "par": 28,
+      "par2": 36,
+      "difficulty": 4,
+      "challenge": true,
+      "solution": [
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "gira_a_destra"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "gira_a_destra"
+        },
+        {
+          "kind": "gira_a_destra"
+        },
+        {
+          "kind": "accendi"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "gira_a_destra"
+        },
+        {
+          "kind": "gira_a_destra"
+        },
+        {
+          "kind": "accendi"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "gira_a_destra"
+        },
+        {
+          "kind": "accendi"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "gira_a_sinistra"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "gira_a_destra"
+        },
+        {
+          "kind": "gira_a_destra"
+        },
+        {
+          "kind": "accendi"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "accendi"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "accendi"
+        }
+      ]
+    },
+    {
+      "id": "s03-pioggia-di-meteore",
+      "world": 2,
+      "name": "Pioggia di meteore",
+      "chapter": "Cicli",
+      "summary": "I fari sono distanziati in modo regolare: un ciclo ti evita di ripetere gli stessi blocchi.",
+      "log": "«Non contate i sassi. Trovate il ritmo con cui passano.»",
+      "objective": "Accendi i 2 fari ripetendo lo stesso schema.",
+      "concept": {
+        "title": "Ripetere con for",
+        "badge": "07 · Cicli",
+        "body": "for _ in range(n): ripete i blocchi nel corpo n volte. Tutto ciò che è rientrato nel blocco «Ripeti» fa parte del ciclo.",
+        "snippet": "for _ in range(2):\n    avanti()\n    accendi()\n    avanti()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "repeat"
+      ],
+      "conditions": [],
+      "tiles": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "start": {
+        "x": 0,
+        "y": 0,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          1,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "par": 4,
+      "par2": 6,
+      "difficulty": 2,
+      "solution": [
+        {
+          "kind": "repeat",
+          "times": 2,
+          "children": [
+            {
+              "kind": "avanti"
+            },
+            {
+              "kind": "accendi"
+            },
+            {
+              "kind": "avanti"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s15-vento-solare",
+      "world": 2,
+      "name": "Vento solare",
+      "chapter": "Cicli",
+      "summary": "I fari sono sempre alla stessa distanza. Metti più azioni dentro il ciclo e ripeti lo schema tre volte.",
+      "log": "«Il vento cambia. Il gesto che ripetete deve restare.»",
+      "objective": "Accendi i 3 fari con un solo ciclo.",
+      "concept": {
+        "title": "Ripetere più azioni",
+        "badge": "08 · Cicli",
+        "body": "Il corpo del ciclo può contenere più blocchi: qui «Avanti, Accendi, Avanti» si ripete tre volte. Tutto ciò che sta dentro il blocco «Ripeti» viene eseguito a ogni giro.",
+        "snippet": "for _ in range(3):\n    avanti()\n    accendi()\n    avanti()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "repeat"
+      ],
+      "conditions": [],
+      "tiles": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          6,
+          0
+        ]
+      ],
+      "start": {
+        "x": 0,
+        "y": 0,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          1,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "par": 4,
+      "par2": 6,
+      "difficulty": 2,
+      "solution": [
+        {
+          "kind": "repeat",
+          "times": 3,
+          "children": [
+            {
+              "kind": "avanti"
+            },
+            {
+              "kind": "accendi"
+            },
+            {
+              "kind": "avanti"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s04-anello-di-luce",
+      "world": 2,
+      "name": "Anello di luce",
+      "chapter": "Cicli",
+      "summary": "Quattro fari ai vertici di una piattaforma quadrata: cerca il gesto che si ripete a ogni lato.",
+      "log": "«Un giro non basta: quattro lati, la stessa cura.»",
+      "objective": "Accendi tutti e 4 i fari dell’anello.",
+      "concept": {
+        "title": "Un ciclo per ogni lato",
+        "badge": "09 · Cicli",
+        "body": "Se lo stesso gruppo di istruzioni si ripete, racchiudilo in un ciclo. Qui ogni giro accende un faro, avanza e svolta a destra.",
+        "snippet": "for _ in range(4):\n    accendi()\n    avanti()\n    gira_a_destra()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "gira_a_sinistra",
+        "repeat"
+      ],
+      "conditions": [],
+      "tiles": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "start": {
+        "x": 0,
+        "y": 0,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "par": 4,
+      "par2": 6,
+      "difficulty": 2,
+      "solution": [
+        {
+          "kind": "repeat",
+          "times": 4,
+          "children": [
+            {
+              "kind": "accendi"
+            },
+            {
+              "kind": "avanti"
+            },
+            {
+              "kind": "gira_a_destra"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s16-doppia-orbita",
+      "world": 2,
+      "name": "Doppia orbita",
+      "chapter": "Cicli",
+      "summary": "Due rotte una dopo l’altra, con lo stesso ritmo. Un ciclo per la prima, una svolta, un ciclo per la seconda.",
+      "log": "«La prima orbita si scopre. La seconda si sceglie.»",
+      "objective": "Accendi i 6 fari lungo le due rotte.",
+      "concept": {
+        "title": "Due cicli in fila",
+        "badge": "10 · Cicli",
+        "body": "Un programma può contenere più cicli uno dopo l’altro. Il primo ripete il gesto lungo la prima rotta; poi la sonda svolta e il secondo ciclo ripete il gesto lungo la seconda.",
+        "snippet": "for _ in range(3):\n    avanti()\n    accendi()\ngira_a_destra()\nfor _ in range(3):\n    avanti()\n    accendi()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "repeat"
+      ],
+      "conditions": [],
+      "tiles": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "start": {
+        "x": 0,
+        "y": 0,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "par": 7,
+      "par2": 10,
+      "difficulty": 2,
+      "solution": [
+        {
+          "kind": "repeat",
+          "times": 3,
+          "children": [
+            {
+              "kind": "avanti"
+            },
+            {
+              "kind": "accendi"
+            }
+          ]
+        },
+        {
+          "kind": "gira_a_destra"
+        },
+        {
+          "kind": "repeat",
+          "times": 3,
+          "children": [
+            {
+              "kind": "avanti"
+            },
+            {
+              "kind": "accendi"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s26-rosa-dei-quattro-venti",
+      "world": 2,
+      "name": "La rosa dei quattro venti",
+      "chapter": "Cicli",
+      "summary": "Una rosa di ventiquattro celle con dodici fari a intervalli regolari. Il motivo è sempre lo stesso: un passo, una svolta, un passo, una contro-svolta, un faro. Cambia solo il vento: dopo tre petali si gira di novanta gradi.",
+      "log": "«Guarda il centro e conta i venti: se il motivo torna uguale, non serve scriverlo dodici volte.»",
+      "objective": "Accendi i 12 fari della rosa percorrendone il bordo.",
+      "concept": {
+        "title": "Simmetria rotazionale",
+        "badge": "11 · Cicli",
+        "body": "La rosa è fatta di quattro porzioni identiche, ruotate di 90 gradi. Il motivo interno è ripetuto tre volte (repeat 3): avanti, destra, avanti, sinistra, accendi. Il ciclo esterno (repeat 4) ripete il motivo intero e gira a destra, così la sonda cambia vento senza cambiare programma. Due cicli annidati al posto di sessanta blocchi.",
+        "snippet": "for _ in range(4):\n    for _ in range(3):\n        avanti()\n        gira_a_destra()\n        avanti()\n        gira_a_sinistra()\n        accendi()\n    gira_a_destra()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "gira_a_sinistra",
+        "repeat"
+      ],
+      "conditions": [],
+      "tiles": [
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "start": {
+        "x": 3,
+        "y": 0,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          2,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "par": 8,
+      "par2": 12,
+      "difficulty": 4,
+      "challenge": true,
+      "solution": [
+        {
+          "kind": "repeat",
+          "times": 4,
+          "children": [
+            {
+              "kind": "repeat",
+              "times": 3,
+              "children": [
+                {
+                  "kind": "avanti"
+                },
+                {
+                  "kind": "gira_a_destra"
+                },
+                {
+                  "kind": "avanti"
+                },
+                {
+                  "kind": "gira_a_sinistra"
+                },
+                {
+                  "kind": "accendi"
+                }
+              ]
+            },
+            {
+              "kind": "gira_a_destra"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s27-ingranaggio-a-due-tempi",
+      "world": 2,
+      "name": "L'ingranaggio a due tempi",
+      "chapter": "Cicli",
+      "summary": "Quattro bracci uguali, due fari per braccio: uno a metà strada, uno all'estremità. L'andata si accende a piccoli scatti di due passi; il ritorno è una sola corsa fino al centro.",
+      "log": "«Un ingranaggio non ha fretta: due denti, un faro, due denti, un faro. Poi torna indietro e ricomincia dal braccio dopo.»",
+      "objective": "Accendi gli 8 fari dei quattro bracci e torna al centro dopo ogni braccio.",
+      "concept": {
+        "title": "Due tempi, due cicli",
+        "badge": "12 · Cicli",
+        "body": "Il ciclo esterno ripete i quattro bracci. Dentro, due cicli diversi fanno i due tempi: repeat 2 [avanti, avanti, accendi] percorre e accende l'andata a passi di due; repeat 4 [avanti] riporta la sonda al centro in un colpo solo. Poi ci si gira e si riparte. Lo stesso gesto, con due conteggi diversi.",
+        "snippet": "for _ in range(4):\n    for _ in range(2):\n        avanti()\n        avanti()\n        accendi()\n    gira_a_destra()\n    gira_a_destra()\n    for _ in range(4):\n        avanti()\n    gira_a_sinistra()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "gira_a_sinistra",
+        "repeat"
+      ],
+      "conditions": [],
+      "tiles": [
+        [
+          0,
+          4
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          7,
+          4
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          4,
+          8
+        ]
+      ],
+      "start": {
+        "x": 4,
+        "y": 4,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          6,
+          4
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "par": 10,
+      "par2": 14,
+      "difficulty": 4,
+      "challenge": true,
+      "solution": [
+        {
+          "kind": "repeat",
+          "times": 4,
+          "children": [
+            {
+              "kind": "repeat",
+              "times": 2,
+              "children": [
+                {
+                  "kind": "avanti"
+                },
+                {
+                  "kind": "avanti"
+                },
+                {
+                  "kind": "accendi"
+                }
+              ]
+            },
+            {
+              "kind": "gira_a_destra"
+            },
+            {
+              "kind": "gira_a_destra"
+            },
+            {
+              "kind": "repeat",
+              "times": 4,
+              "children": [
+                {
+                  "kind": "avanti"
+                }
+              ]
+            },
+            {
+              "kind": "gira_a_sinistra"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s05-fari-a-sorpresa",
+      "world": 3,
+      "name": "Fari a sorpresa",
+      "chapter": "Sensori",
+      "summary": "Non sai dove sono i fari? La sonda può chiederselo da sola con il sensore su_faro().",
+      "log": "«Non chiedetevi dove sono i fari. Chiedete alla sonda di guardare.»",
+      "objective": "Accendi i 2 fari lungo il corridoio, controllando ogni cella.",
+      "concept": {
+        "title": "Decidere con if",
+        "badge": "13 · Sensori",
+        "body": "su_faro() è un sensore: vale vero se sotto la sonda c’è un faro spento. Il blocco «Se» esegue il suo corpo solo quando la condizione è vera.",
+        "snippet": "if su_faro():\n    accendi()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "repeat",
+        "if"
+      ],
+      "conditions": [
+        "su_faro"
+      ],
+      "tiles": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "start": {
+        "x": 0,
+        "y": 0,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          1,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "par": 4,
+      "par2": 6,
+      "difficulty": 2,
+      "solution": [
+        {
+          "kind": "repeat",
+          "times": 3,
+          "children": [
+            {
+              "kind": "avanti"
+            },
+            {
+              "kind": "if",
+              "cond": "su_faro",
+              "children": [
+                {
+                  "kind": "accendi"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s06-bordo-instabile",
+      "world": 3,
+      "name": "Bordo instabile",
+      "chapter": "Sensori",
+      "summary": "La piattaforma finisce all’improvviso. Invece di contare i passi, chiedi a davanti_libero() se puoi avanzare.",
+      "log": "«Il confine non si vede. Si chiede.»",
+      "objective": "Accendi i 3 fari e fermati sull’ultima cella senza cadere.",
+      "concept": {
+        "title": "Ripetere finché…",
+        "badge": "14 · Sensori",
+        "body": "while condizione: ripete il corpo finché la condizione resta vera. davanti_libero() è vero se la cella davanti alla sonda esiste. Appena diventa falso, il ciclo si ferma.",
+        "snippet": "while davanti_libero():\n    avanti()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "if",
+        "while",
+        "repeat"
+      ],
+      "conditions": [
+        "davanti_libero",
+        "su_faro"
+      ],
+      "tiles": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "start": {
+        "x": 0,
+        "y": 0,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          1,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "par": 4,
+      "par2": 6,
+      "difficulty": 2,
+      "solution": [
+        {
+          "kind": "while",
+          "cond": "davanti_libero",
+          "children": [
+            {
+              "kind": "avanti"
+            },
+            {
+              "kind": "if",
+              "cond": "su_faro",
+              "children": [
+                {
+                  "kind": "accendi"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s07-fermati-al-faro",
+      "world": 3,
+      "name": "Fermati al faro",
+      "chapter": "Sensori",
+      "summary": "La pista prosegue oltre i fari. while not su_faro() avanza solo finché non c’è un faro da accendere sotto la sonda.",
+      "log": "«Fermarsi al momento giusto è parte del movimento.»",
+      "objective": "Accendi i 2 fari prima del bordo, uno per segmento.",
+      "concept": {
+        "title": "Il ciclo si ferma al faro",
+        "badge": "15 · Sensori",
+        "body": "not inverte una condizione: not su_faro() è vero quando NON c’è un faro spento sotto la sonda. while not su_faro(): avanti() si ferma esattamente sul primo faro.",
+        "snippet": "while not su_faro():\n    avanti()\naccendi()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "gira_a_sinistra",
+        "repeat",
+        "if",
+        "while"
+      ],
+      "conditions": [
+        "su_faro",
+        "not_su_faro",
+        "davanti_libero"
+      ],
+      "tiles": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "start": {
+        "x": 0,
+        "y": 0,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "par": 7,
+      "par2": 9,
+      "difficulty": 3,
+      "solution": [
+        {
+          "kind": "while",
+          "cond": "not_su_faro",
+          "children": [
+            {
+              "kind": "avanti"
+            }
+          ]
+        },
+        {
+          "kind": "accendi"
+        },
+        {
+          "kind": "gira_a_destra"
+        },
+        {
+          "kind": "while",
+          "cond": "not_su_faro",
+          "children": [
+            {
+              "kind": "avanti"
+            }
+          ]
+        },
+        {
+          "kind": "accendi"
+        }
+      ]
+    },
+    {
+      "id": "s17-faro-cieco",
+      "world": 3,
+      "name": "Faro cieco",
+      "chapter": "Sensori",
+      "summary": "La pista svolta dove finisce la piattaforma. Usa il sensore al negativo per capire quando girare.",
+      "log": "«Se la luce non c’è, cambia domanda.»",
+      "objective": "Accendi i 3 fari e raggiungi la fine del secondo tratto.",
+      "concept": {
+        "title": "Condizioni negate",
+        "badge": "16 · Sensori",
+        "body": "not inverte una condizione: not davanti_libero() è vero quando davanti c’è il bordo. Il blocco «Se» con la condizione «davanti bloccato» fa svoltare la sonda solo quando non può più andare avanti.",
+        "snippet": "if not davanti_libero():\n    gira_a_destra()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "if",
+        "while"
+      ],
+      "conditions": [
+        "su_faro",
+        "davanti_libero",
+        "not_davanti_libero"
+      ],
+      "tiles": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "start": {
+        "x": 0,
+        "y": 0,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          1,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "par": 10,
+      "par2": 13,
+      "difficulty": 3,
+      "solution": [
+        {
+          "kind": "while",
+          "cond": "davanti_libero",
+          "children": [
+            {
+              "kind": "avanti"
+            },
+            {
+              "kind": "if",
+              "cond": "su_faro",
+              "children": [
+                {
+                  "kind": "accendi"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "if",
+          "cond": "not_davanti_libero",
+          "children": [
+            {
+              "kind": "gira_a_destra"
+            }
+          ]
+        },
+        {
+          "kind": "while",
+          "cond": "davanti_libero",
+          "children": [
+            {
+              "kind": "avanti"
+            },
+            {
+              "kind": "if",
+              "cond": "su_faro",
+              "children": [
+                {
+                  "kind": "accendi"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s28-faro-memoria",
+      "world": 3,
+      "name": "Il faro memoria",
+      "chapter": "Sensori e decisioni",
+      "summary": "Due anelli quadrati si toccano in un solo crocevia, dove brilla un faro spento. Al primo passaggio la sonda deve percorrere l'anello di sinistra; al secondo, quando il faro è acceso, quello di destra. Il faro stesso ricorda quale giro è già stato fatto.",
+      "log": "«Al crocevia non serve una memoria più grande di un faro: spento o acceso, dice tutto.»",
+      "objective": "Accendi i 7 fari dei due anelli, passando due volte dal crocevia: prima un anello, poi l'altro.",
+      "concept": {
+        "title": "Un faro come memoria",
+        "badge": "17 · Sensori",
+        "body": "su_faro() è vero solo se sotto la sonda c'è un faro spento. Al crocevia, if su_faro() esegue il primo ramo; quando il faro è acceso, if not_su_faro() esegue il secondo. I due Se in fila fanno il lavoro di un Se/Altrimenti: il faro ricorda che il primo giro è già stato fatto e la sonda può cambiare strada. L'ultimo angolo del primo anello è proprio il crocevia: è lì che il faro si accende.",
+        "snippet": "if su_faro():\n    # primo giro: anello di sinistra\n    for _ in range(4):\n        for _ in range(3):\n            avanti()\n        accendi()\n        gira_a_sinistra()\nif not_su_faro():\n    # secondo giro: anello di destra\n    gira_a_destra()\n    gira_a_destra()\n    ..."
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "gira_a_sinistra",
+        "repeat",
+        "if",
+        "while"
+      ],
+      "conditions": [
+        "su_faro",
+        "not_su_faro",
+        "davanti_libero",
+        "not_davanti_libero"
+      ],
+      "tiles": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          3,
+          6
+        ]
+      ],
+      "start": {
+        "x": 3,
+        "y": 3,
+        "dir": "N"
+      },
+      "beacons": [
+        [
+          0,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          6,
+          6
+        ]
+      ],
+      "par": 14,
+      "par2": 19,
+      "difficulty": 4,
+      "challenge": true,
+      "solution": [
+        {
+          "kind": "if",
+          "cond": "su_faro",
+          "children": [
+            {
+              "kind": "repeat",
+              "times": 4,
+              "children": [
+                {
+                  "kind": "repeat",
+                  "times": 3,
+                  "children": [
+                    {
+                      "kind": "avanti"
+                    }
+                  ]
+                },
+                {
+                  "kind": "accendi"
+                },
+                {
+                  "kind": "gira_a_sinistra"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "if",
+          "cond": "not_su_faro",
+          "children": [
+            {
+              "kind": "gira_a_destra"
+            },
+            {
+              "kind": "gira_a_destra"
+            },
+            {
+              "kind": "repeat",
+              "times": 4,
+              "children": [
+                {
+                  "kind": "repeat",
+                  "times": 3,
+                  "children": [
+                    {
+                      "kind": "avanti"
+                    }
+                  ]
+                },
+                {
+                  "kind": "accendi"
+                },
+                {
+                  "kind": "gira_a_sinistra"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s29-pettine-del-dragone",
+      "world": 3,
+      "name": "Il pettine del dragone",
+      "chapter": "Sensori e decisioni",
+      "summary": "Una dorsale diritta con quattro denti di altezza diversa, due fari per dente: uno alla radice, uno in punta. La sonda non sa contare i passi, ma sa quando il davanti è libero: sale, accende, scende e riparte.",
+      "log": "«Il dragone non ha fretta: sale su ogni dente, lo accende e torna alla dorsale. Impara a fare lo stesso.»",
+      "objective": "Accendi gli 8 fari del pettine: la radice e la punta di ciascuno dei 4 denti.",
+      "concept": {
+        "title": "Sensori dentro un ciclo",
+        "badge": "18 · Sensori",
+        "body": "Il ciclo esterno avanza lungo la dorsale finché c'è spazio. Su ogni faro della dorsale, if su_faro() decide di scalarne il dente: un ciclo interno sale fino in punta con while davanti_libero(), accende, torna indietro e la sonda riprende il cammino. I denti hanno altezze diverse: per questo serve Finché, non un numero fisso di passi.",
+        "snippet": "while davanti_libero():\n    if su_faro():\n        accendi()\n        gira_a_sinistra()\n        while davanti_libero():\n            avanti()\n        accendi()\n        gira_a_destra()\n        gira_a_destra()\n        while davanti_libero():\n            avanti()\n        gira_a_sinistra()\n    avanti()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "gira_a_sinistra",
+        "repeat",
+        "if",
+        "while"
+      ],
+      "conditions": [
+        "su_faro",
+        "not_su_faro",
+        "davanti_libero",
+        "not_davanti_libero"
+      ],
+      "tiles": [
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          7,
+          4
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          9,
+          4
+        ],
+        [
+          10,
+          4
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          8,
+          1
+        ],
+        [
+          8,
+          2
+        ],
+        [
+          8,
+          3
+        ]
+      ],
+      "start": {
+        "x": 0,
+        "y": 4,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          8,
+          1
+        ]
+      ],
+      "par": 13,
+      "par2": 18,
+      "difficulty": 4,
+      "challenge": true,
+      "solution": [
+        {
+          "kind": "while",
+          "cond": "davanti_libero",
+          "children": [
+            {
+              "kind": "if",
+              "cond": "su_faro",
+              "children": [
+                {
+                  "kind": "accendi"
+                },
+                {
+                  "kind": "gira_a_sinistra"
+                },
+                {
+                  "kind": "while",
+                  "cond": "davanti_libero",
+                  "children": [
+                    {
+                      "kind": "avanti"
+                    }
+                  ]
+                },
+                {
+                  "kind": "accendi"
+                },
+                {
+                  "kind": "gira_a_destra"
+                },
+                {
+                  "kind": "gira_a_destra"
+                },
+                {
+                  "kind": "while",
+                  "cond": "davanti_libero",
+                  "children": [
+                    {
+                      "kind": "avanti"
+                    }
+                  ]
+                },
+                {
+                  "kind": "gira_a_sinistra"
+                }
+              ]
+            },
+            {
+              "kind": "avanti"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s08-modulo-orbitale",
+      "world": 4,
+      "name": "Modulo orbitale",
+      "chapter": "Procedure",
+      "summary": "Stesso gesto, quattro volte. Invece di ricopiarlo, chiudilo in una procedura e richiamala.",
+      "log": "«Una procedura è un gesto che non devi più ricordare.»",
+      "objective": "Accendi i 4 fari dell’anello usando una procedura passo().",
+      "concept": {
+        "title": "Procedure riutilizzabili",
+        "badge": "19 · Procedure",
+        "body": "def passo(): dà un nome a un gruppo di blocchi. Il corpo non viene eseguito subito: parte solo quando scrivi passo(). Una procedura può essere chiamata quante volte vuoi.",
+        "snippet": "def passo():\n    accendi()\n    avanti()\n    gira_a_destra()\n\npasso()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "gira_a_sinistra",
+        "def",
+        "call"
+      ],
+      "conditions": [],
+      "tiles": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "start": {
+        "x": 0,
+        "y": 0,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "par": 8,
+      "par2": 10,
+      "difficulty": 2,
+      "solution": [
+        {
+          "kind": "def",
+          "children": [
+            {
+              "kind": "accendi"
+            },
+            {
+              "kind": "avanti"
+            },
+            {
+              "kind": "gira_a_destra"
+            }
+          ]
+        },
+        {
+          "kind": "call"
+        },
+        {
+          "kind": "call"
+        },
+        {
+          "kind": "call"
+        },
+        {
+          "kind": "call"
+        }
+      ]
+    },
+    {
+      "id": "s09-rastrello-orbitale",
+      "world": 4,
+      "name": "Rastrello orbitale",
+      "chapter": "Procedure",
+      "summary": "Un solo modulo per percorrere e ripulire due corridoi che svoltano. Metti il sensore dentro la procedura.",
+      "log": "«Non abbiate paura di chiamare due volte la stessa idea.»",
+      "objective": "Accendi i 3 fari percorrendo entrambi i corridoi fino in fondo.",
+      "concept": {
+        "title": "Procedure + sensori",
+        "badge": "20 · Procedure",
+        "body": "Dentro una procedura puoi usare cicli e sensori. while davanti_libero(): avanti() porta la sonda fino al bordo; if su_faro(): accendi() accende solo dove serve. Chiama la procedura due volte, con una svolta in mezzo.",
+        "snippet": "def rastrello():\n    while davanti_libero():\n        avanti()\n        if su_faro():\n            accendi()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "gira_a_sinistra",
+        "repeat",
+        "if",
+        "while",
+        "def",
+        "call"
+      ],
+      "conditions": [
+        "su_faro",
+        "davanti_libero"
+      ],
+      "tiles": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "start": {
+        "x": 0,
+        "y": 0,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          1,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "par": 8,
+      "par2": 10,
+      "difficulty": 3,
+      "solution": [
+        {
+          "kind": "def",
+          "children": [
+            {
+              "kind": "while",
+              "cond": "davanti_libero",
+              "children": [
+                {
+                  "kind": "avanti"
+                },
+                {
+                  "kind": "if",
+                  "cond": "su_faro",
+                  "children": [
+                    {
+                      "kind": "accendi"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "call"
+        },
+        {
+          "kind": "gira_a_destra"
+        },
+        {
+          "kind": "call"
+        }
+      ]
+    },
+    {
+      "id": "s10-giostra-di-luce",
+      "world": 4,
+      "name": "Giostra di luce",
+      "chapter": "Procedure",
+      "summary": "Un modulo passeggia lungo il perimetro e un ciclo gli dice quando svoltare. Unisci procedura e for.",
+      "log": "«Chi sa ripetere, può cominciare a creare.»",
+      "objective": "Accendi tutti gli 8 fari del perimetro.",
+      "concept": {
+        "title": "Procedure dentro i cicli",
+        "badge": "21 · Procedure",
+        "body": "Una procedura può essere chiamata dentro un ciclo. def passo(): avanti + accendi diventa il mattone; for _ in range(4): lo ripete due volte per lato e poi svolta.",
+        "snippet": "for _ in range(4):\n    passo()\n    passo()\n    gira_a_destra()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "gira_a_sinistra",
+        "repeat",
+        "def",
+        "call"
+      ],
+      "conditions": [],
+      "tiles": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "start": {
+        "x": 0,
+        "y": 0,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "par": 8,
+      "par2": 11,
+      "difficulty": 3,
+      "solution": [
+        {
+          "kind": "def",
+          "children": [
+            {
+              "kind": "avanti"
+            },
+            {
+              "kind": "accendi"
+            }
+          ]
+        },
+        {
+          "kind": "accendi"
+        },
+        {
+          "kind": "repeat",
+          "times": 4,
+          "children": [
+            {
+              "kind": "call"
+            },
+            {
+              "kind": "call"
+            },
+            {
+              "kind": "gira_a_destra"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s18-chiamata-di-ritorno",
+      "world": 4,
+      "name": "Chiamata di ritorno",
+      "chapter": "Procedure",
+      "summary": "La procedura decide se accendere, il ciclo decide quando chiamarla. Metti la decisione dentro e la ripetizione fuori.",
+      "log": "«Ora decidete voi quando chiamarmi. Io rispondo.»",
+      "objective": "Accendi i 3 fari lungo il corridoio con una procedura richiamata in un ciclo.",
+      "concept": {
+        "title": "Chiamare dentro un ciclo",
+        "badge": "22 · Procedure",
+        "body": "Una procedura può essere chiamata dentro un ciclo. Qui passo() controlla il sensore e avanza; il ciclo «Finché» la richiama finché c’è spazio. La decisione sta dentro la procedura, la ripetizione fuori.",
+        "snippet": "while davanti_libero():\n    passo()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "if",
+        "while",
+        "def",
+        "call"
+      ],
+      "conditions": [
+        "su_faro",
+        "davanti_libero"
+      ],
+      "tiles": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "start": {
+        "x": 0,
+        "y": 0,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "par": 6,
+      "par2": 9,
+      "difficulty": 3,
+      "solution": [
+        {
+          "kind": "def",
+          "children": [
+            {
+              "kind": "if",
+              "cond": "su_faro",
+              "children": [
+                {
+                  "kind": "accendi"
+                }
+              ]
+            },
+            {
+              "kind": "avanti"
+            }
+          ]
+        },
+        {
+          "kind": "while",
+          "cond": "davanti_libero",
+          "children": [
+            {
+              "kind": "call"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s30-eco-della-procedura",
+      "world": 4,
+      "name": "L'eco della procedura",
+      "chapter": "Procedure",
+      "summary": "Un corridoio a L con dodici fari e un angolo vuoto. La procedura deve percorrere il braccio orizzontale, fermarsi all'angolo e poi, mentre le chiamate ricorsive ritornano una dopo l'altra, scendere lungo la colonna. Le istruzioni dopo la chiamata sono l'eco.",
+      "log": "«Una procedura che chiama se stessa non torna mai a mani vuote: lascia un'eco dietro di sé, e io l'ho seguita fino in fondo.»",
+      "objective": "Accendi i 12 fari del corridoio a L con una procedura ricorsiva; l'angolo resta spento.",
+      "concept": {
+        "title": "L'eco della chiamata",
+        "badge": "23 · Procedure",
+        "body": "Dopo call, la procedura non è finita: le istruzioni che seguono vengono eseguite quando la chiamata ritorna. Qui ogni chiamata accende un faro e avanza; all'angolo il sensore dice che non ci sono più fari e la pila delle chiamate comincia a sfaldarsi. Ogni livello, al ritorno, svolta, avanza e accende un faro della colonna: la ricorsione lascia un'eco dietro di sé e completa la L.",
+        "snippet": "def passo():\n    if su_faro():\n        accendi()\n        avanti()\n        passo()\n        gira_a_destra()\n        avanti()\n        accendi()\n        gira_a_sinistra()\n\npasso()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "gira_a_sinistra",
+        "repeat",
+        "if",
+        "while",
+        "def",
+        "call"
+      ],
+      "conditions": [
+        "su_faro",
+        "not_su_faro",
+        "davanti_libero",
+        "not_davanti_libero"
+      ],
+      "tiles": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          6,
+          6
+        ]
+      ],
+      "start": {
+        "x": 0,
+        "y": 0,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          6,
+          6
+        ]
+      ],
+      "par": 10,
+      "par2": 14,
+      "difficulty": 4,
+      "challenge": true,
+      "solution": [
+        {
+          "kind": "def",
+          "children": [
+            {
+              "kind": "if",
+              "cond": "su_faro",
+              "children": [
+                {
+                  "kind": "accendi"
+                },
+                {
+                  "kind": "avanti"
+                },
+                {
+                  "kind": "call"
+                },
+                {
+                  "kind": "gira_a_destra"
+                },
+                {
+                  "kind": "avanti"
+                },
+                {
+                  "kind": "accendi"
+                },
+                {
+                  "kind": "gira_a_sinistra"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "call"
+        }
+      ]
+    },
+    {
+      "id": "s31-greca-di-ettore",
+      "world": 4,
+      "name": "La greca di Ettore",
+      "chapter": "Procedure",
+      "summary": "Una cornice rettangolare con quattordici denti di luce: quattro sul lato alto, tre a destra, quattro in basso, tre a sinistra. Una procedura compie un dente e avanza di una cella; il ciclo esterno fa il giro della cornice alternando lati da quattro e lati da tre.",
+      "log": "«Una greca non è che un passo ripetuto con misura: quattro denti di qua, tre di là. La procedura non conta, il ciclo sì.»",
+      "objective": "Accendi i 14 fari della greca percorrendo il bordo e i suoi denti.",
+      "concept": {
+        "title": "Una procedura, quattro lati",
+        "badge": "24 · Procedure",
+        "body": "passo() compie un solo dente: svolta a sinistra, esce, accende, torna indietro e avanza di una cella lungo la cornice. I lati non hanno tutti la stessa lunghezza: quattro denti in alto e in basso, tre a destra e a sinistra. Per questo il ciclo esterno si ripete due volte e alterna repeat 4 e repeat 3. La stessa procedura, richiamata quattordici volte, disegna l'intera greca.",
+        "snippet": "def passo():\n    gira_a_sinistra()\n    avanti()\n    accendi()\n    gira_a_destra()\n    gira_a_destra()\n    avanti()\n    gira_a_sinistra()\n    avanti()\n\nfor _ in range(2):\n    for _ in range(4):\n        passo()\n    gira_a_destra()\n    for _ in range(3):\n        passo()\n    gira_a_destra()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "gira_a_sinistra",
+        "repeat",
+        "if",
+        "while",
+        "def",
+        "call"
+      ],
+      "conditions": [
+        "su_faro",
+        "not_su_faro",
+        "davanti_libero",
+        "not_davanti_libero"
+      ],
+      "tiles": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "start": {
+        "x": 1,
+        "y": 1,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "par": 16,
+      "par2": 21,
+      "difficulty": 4,
+      "challenge": true,
+      "solution": [
+        {
+          "kind": "def",
+          "children": [
+            {
+              "kind": "gira_a_sinistra"
+            },
+            {
+              "kind": "avanti"
+            },
+            {
+              "kind": "accendi"
+            },
+            {
+              "kind": "gira_a_destra"
+            },
+            {
+              "kind": "gira_a_destra"
+            },
+            {
+              "kind": "avanti"
+            },
+            {
+              "kind": "gira_a_sinistra"
+            },
+            {
+              "kind": "avanti"
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "times": 2,
+          "children": [
+            {
+              "kind": "repeat",
+              "times": 4,
+              "children": [
+                {
+                  "kind": "call"
+                }
+              ]
+            },
+            {
+              "kind": "gira_a_destra"
+            },
+            {
+              "kind": "repeat",
+              "times": 3,
+              "children": [
+                {
+                  "kind": "call"
+                }
+              ]
+            },
+            {
+              "kind": "gira_a_destra"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s11-spirale",
+      "world": 5,
+      "name": "Spirale",
+      "chapter": "Sfide di trasferimento",
+      "summary": "La piattaforma è una spirale: il bordo cambia direzione a ogni giro. Un solo schema, ripetuto con attenzione.",
+      "log": "«La discesa non è una retta. È una domanda che gira fino al centro.»",
+      "objective": "Accendi i 4 fari della spirale.",
+      "concept": {
+        "title": "Cicli annidati",
+        "badge": "25 · Sfide",
+        "body": "Un ciclo può contenerne un altro. while davanti_libero(): avanti() cammina fino al bordo; for _ in range(4): ripete il blocco quattro volte, girando a destra ogni volta. Accendi solo quando ti fermi.",
+        "snippet": "for _ in range(4):\n    while davanti_libero():\n        avanti()\n    accendi()\n    gira_a_destra()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "gira_a_sinistra",
+        "repeat",
+        "if",
+        "while",
+        "def",
+        "call"
+      ],
+      "conditions": [
+        "su_faro",
+        "not_su_faro",
+        "davanti_libero",
+        "not_davanti_libero"
+      ],
+      "tiles": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "start": {
+        "x": 0,
+        "y": 0,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          4,
+          0
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "par": 5,
+      "par2": 8,
+      "difficulty": 3,
+      "solution": [
+        {
+          "kind": "repeat",
+          "times": 4,
+          "children": [
+            {
+              "kind": "while",
+              "cond": "davanti_libero",
+              "children": [
+                {
+                  "kind": "avanti"
+                }
+              ]
+            },
+            {
+              "kind": "accendi"
+            },
+            {
+              "kind": "gira_a_destra"
+            }
+          ]
+        }
+      ],
+      "challenge": true
+    },
+    {
+      "id": "s19-soglia",
+      "world": 5,
+      "name": "Soglia",
+      "chapter": "Sfide di trasferimento",
+      "summary": "Tre corridoi collegati da due svolte. Una sola procedura, richiamata più volte, basta per attraversarli tutti.",
+      "log": "«Ultimo miglio: ogni passo è una scelta, ogni errore un sasso.»",
+      "objective": "Accendi tutti i 7 fari lungo i tre tratti.",
+      "concept": {
+        "title": "Una procedura per ogni tratto",
+        "badge": "26 · Sfide",
+        "body": "La stessa procedura può percorrere tratti diversi: si ferma al bordo, accende quello che trova e non ha bisogno di sapere dove si trova. Richiamala dopo ogni svolta.",
+        "snippet": "passo()\ngira_a_destra()\npasso()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "gira_a_sinistra",
+        "repeat",
+        "if",
+        "while",
+        "def",
+        "call"
+      ],
+      "conditions": [
+        "su_faro",
+        "davanti_libero",
+        "not_su_faro",
+        "not_davanti_libero"
+      ],
+      "tiles": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "start": {
+        "x": 0,
+        "y": 0,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "par": 10,
+      "par2": 13,
+      "difficulty": 3,
+      "solution": [
+        {
+          "kind": "def",
+          "children": [
+            {
+              "kind": "while",
+              "cond": "davanti_libero",
+              "children": [
+                {
+                  "kind": "avanti"
+                },
+                {
+                  "kind": "if",
+                  "cond": "su_faro",
+                  "children": [
+                    {
+                      "kind": "accendi"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "call"
+        },
+        {
+          "kind": "gira_a_destra"
+        },
+        {
+          "kind": "call"
+        },
+        {
+          "kind": "gira_a_destra"
+        },
+        {
+          "kind": "call"
+        }
+      ],
+      "challenge": true
+    },
+    {
+      "id": "s20-alba-su-marte",
+      "world": 5,
+      "name": "Alba su Marte",
+      "chapter": "Sfide di trasferimento",
+      "summary": "Una serpentina di sei celle e cinque fari. Due cicli annidati e un sensore per accendere solo dove serve.",
+      "log": "«Prima luce. Non è mia: è di chi mi ha guidato fin qui.»",
+      "objective": "Accendi i 5 fari percorrendo la serpentina.",
+      "concept": {
+        "title": "Una serpentina di luce",
+        "badge": "27 · Sfide",
+        "body": "Due cicli annidati disegnano una serpentina: il ciclo interno accende i fari lungo un lato, quello esterno cambia lato. Il sensore decide se accendere a ogni passo.",
+        "snippet": "for _ in range(2):\n    for _ in range(2):\n        avanti()\n        if su_faro():\n            accendi()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "gira_a_sinistra",
+        "repeat",
+        "if",
+        "while",
+        "def",
+        "call"
+      ],
+      "conditions": [
+        "su_faro",
+        "davanti_libero"
+      ],
+      "tiles": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "start": {
+        "x": 0,
+        "y": 0,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "par": 10,
+      "par2": 13,
+      "difficulty": 3,
+      "solution": [
+        {
+          "kind": "repeat",
+          "times": 2,
+          "children": [
+            {
+              "kind": "repeat",
+              "times": 2,
+              "children": [
+                {
+                  "kind": "avanti"
+                },
+                {
+                  "kind": "if",
+                  "cond": "su_faro",
+                  "children": [
+                    {
+                      "kind": "accendi"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "gira_a_destra"
+            },
+            {
+              "kind": "avanti"
+            },
+            {
+              "kind": "if",
+              "cond": "su_faro",
+              "children": [
+                {
+                  "kind": "accendi"
+                }
+              ]
+            },
+            {
+              "kind": "gira_a_destra"
+            }
+          ]
+        }
+      ],
+      "challenge": true
+    },
+    {
+      "id": "s21-doppia-scalinata",
+      "world": 5,
+      "name": "La doppia scalinata",
+      "chapter": "Sfide di trasferimento",
+      "summary": "Due scale speculari, una scende e l'altra risale. Lo schema che scende girando a destra non si copia: risalendo, i giri si invertono.",
+      "log": "«Ogni scala insegna a scendere. La sua gemella insegna a riguardare indietro ogni passo.»",
+      "objective": "Accendi i 6 fari delle due scale.",
+      "concept": {
+        "title": "Schema speculare",
+        "badge": "28 · Sfide",
+        "body": "Uno schema non si impara a memoria: si trasferisce. La prima scala scende girando a destra e si raddrizza a sinistra; la seconda, speculare, sale girando a sinistra e si raddrizza a destra. Lo stesso ciclo, con i versi dei giri invertiti.",
+        "snippet": "for _ in range(3):\n    avanti()\n    gira_a_destra()\n    avanti()\n    gira_a_sinistra()\n    accendi()\n# poi gli stessi passi, con i giri invertiti"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "gira_a_sinistra",
+        "repeat"
+      ],
+      "conditions": [],
+      "tiles": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          6,
+          0
+        ]
+      ],
+      "start": {
+        "x": 0,
+        "y": 0,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          6,
+          0
+        ]
+      ],
+      "par": 12,
+      "par2": 15,
+      "difficulty": 3,
+      "solution": [
+        {
+          "kind": "repeat",
+          "times": 3,
+          "children": [
+            {
+              "kind": "avanti"
+            },
+            {
+              "kind": "gira_a_destra"
+            },
+            {
+              "kind": "avanti"
+            },
+            {
+              "kind": "gira_a_sinistra"
+            },
+            {
+              "kind": "accendi"
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "times": 3,
+          "children": [
+            {
+              "kind": "avanti"
+            },
+            {
+              "kind": "gira_a_sinistra"
+            },
+            {
+              "kind": "avanti"
+            },
+            {
+              "kind": "gira_a_destra"
+            },
+            {
+              "kind": "accendi"
+            }
+          ]
+        }
+      ],
+      "challenge": true
+    },
+    {
+      "id": "s22-spirale-di-ettore",
+      "world": 5,
+      "name": "La spirale di Ettore",
+      "chapter": "Sfide di trasferimento",
+      "summary": "La spirale del professore: nove corridoi che si stringono fino al centro, nove svolte. Un corridoio si percorre con un solo ciclo, ma prima conta le svolte sulla mappa.",
+      "log": "«Ho tracciato la spirale dietro il faro: nove svolte, e nessuna via di mezzo.»",
+      "objective": "Accendi i 9 fari nascosti nelle svolte della spirale.",
+      "concept": {
+        "title": "Contare le svolte",
+        "badge": "29 · Sfide",
+        "body": "while davanti_libero(): avanti() attraversa un corridoio intero e si ferma da solo contro il bordo. Ogni volta la sonda è ferma su una svolta: gira a destra e accendi. Quante volte? Le svolte sulla mappa sono nove.",
+        "snippet": "for _ in range(9):\n    while davanti_libero():\n        avanti()\n    gira_a_destra()\n    accendi()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "gira_a_sinistra",
+        "repeat",
+        "if",
+        "while",
+        "def",
+        "call"
+      ],
+      "conditions": [
+        "davanti_libero",
+        "su_faro"
+      ],
+      "tiles": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          7,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          8,
+          1
+        ],
+        [
+          8,
+          2
+        ],
+        [
+          8,
+          3
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          8,
+          5
+        ],
+        [
+          8,
+          6
+        ],
+        [
+          8,
+          7
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          5,
+          8
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          1,
+          8
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "start": {
+        "x": 0,
+        "y": 0,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          8,
+          0
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          1,
+          8
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "par": 5,
+      "par2": 7,
+      "difficulty": 4,
+      "solution": [
+        {
+          "kind": "repeat",
+          "times": 9,
+          "children": [
+            {
+              "kind": "while",
+              "cond": "davanti_libero",
+              "children": [
+                {
+                  "kind": "avanti"
+                }
+              ]
+            },
+            {
+              "kind": "gira_a_destra"
+            },
+            {
+              "kind": "accendi"
+            }
+          ]
+        }
+      ],
+      "challenge": true
+    },
+    {
+      "id": "s23-serpentone",
+      "world": 5,
+      "name": "Il serpentone",
+      "chapter": "Sfide di trasferimento",
+      "summary": "Quattro corsie di piattaforma da falciare avanti e indietro, un faro per ogni cella. A est si gira a destra, a ovest a sinistra: una procedura per la corsia e un solo ciclo esterno bastano.",
+      "log": "«Il serpentone non perdona: chi non divide il problema in una procedura, prima o poi si perde fra le corsie.»",
+      "objective": "Accendi tutti i 23 fari del serpentone senza mai cadere.",
+      "concept": {
+        "title": "Falciare a serpentina",
+        "badge": "30 · Sfide",
+        "body": "La procedura passo() percorre una corsia accendendo ogni faro finché ce n'è uno spento sotto la sonda: while su_faro() con accendi() e un passo solo se davanti_libero(). Si ferma da sola sull'ultima cella. Fuori, repeat 2 alterna una corsia verso est e una verso ovest, girando a destra a est e a sinistra a ovest. L'ultima discesa finisce su una cella d'atterraggio senza faro.",
+        "snippet": "def passo():\n    while su_faro():\n        accendi()\n        if davanti_libero():\n            avanti()\n\n# nel programma principale:\nrepeat 2:\n    passo()\n    gira_a_destra()\n    avanti()\n    gira_a_destra()\n    passo()\n    gira_a_sinistra()\n    avanti()\n    gira_a_sinistra()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "gira_a_sinistra",
+        "repeat",
+        "if",
+        "while",
+        "def",
+        "call"
+      ],
+      "conditions": [
+        "su_faro",
+        "davanti_libero"
+      ],
+      "tiles": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "start": {
+        "x": 1,
+        "y": 0,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          5,
+          3
+        ]
+      ],
+      "par": 14,
+      "par2": 18,
+      "difficulty": 4,
+      "solution": [
+        {
+          "kind": "def",
+          "children": [
+            {
+              "kind": "while",
+              "cond": "su_faro",
+              "children": [
+                {
+                  "kind": "accendi"
+                },
+                {
+                  "kind": "if",
+                  "cond": "davanti_libero",
+                  "children": [
+                    {
+                      "kind": "avanti"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "times": 2,
+          "children": [
+            {
+              "kind": "call"
+            },
+            {
+              "kind": "gira_a_destra"
+            },
+            {
+              "kind": "avanti"
+            },
+            {
+              "kind": "gira_a_destra"
+            },
+            {
+              "kind": "call"
+            },
+            {
+              "kind": "gira_a_sinistra"
+            },
+            {
+              "kind": "avanti"
+            },
+            {
+              "kind": "gira_a_sinistra"
+            }
+          ]
+        }
+      ],
+      "challenge": true
+    },
+    {
+      "id": "s32-orologio-a-tre-anelli",
+      "world": 5,
+      "name": "L'orologio a tre anelli",
+      "chapter": "Sfide di trasferimento",
+      "summary": "Tre anelli quadrati concentrici, collegati da un ponte a ore tre. Dodici fari, quattro per anello, segnano i punti cardinali. La stessa procedura percorre un anello, accende i suoi fari, attraversa il ponte e si richiama per l'anello successivo: quando davanti non c'è più piattaforma, la ricorsione finisce.",
+      "log": "«Un orologio non fa che ripetere lo stesso giro a raggio diverso. Insegna alla sonda a fare un anello, e lei farà gli altri da sola.»",
+      "objective": "Accendi i 12 fari dei tre anelli, dall'interno verso l'esterno, con una procedura ricorsiva.",
+      "concept": {
+        "title": "Ricorsione guidata dai sensori",
+        "badge": "31 · Sfide",
+        "body": "passo() percorre un anello intero: quattro lati con Finché davanti è libero, le accensioni con if su_faro(), poi torna al punto di partenza camminando lungo il lato est finché non trova il faro ancora spento. Acceso quel faro, guarda avanti: se c'è il ponte, lo attraversa e chiama passo() per l'anello successivo. Quando davanti non c'è più nulla, la ricorsione si ferma da sola.",
+        "snippet": "def passo():\n    gira_a_sinistra()\n    for _ in range(4):\n        while davanti_libero():\n            avanti()\n            if su_faro():\n                accendi()\n        gira_a_sinistra()\n    while not su_faro():\n        avanti()\n    accendi()\n    gira_a_destra()\n    if davanti_libero():\n        avanti()\n        avanti()\n        passo()\n\navanti()\npasso()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "gira_a_sinistra",
+        "repeat",
+        "if",
+        "while",
+        "def",
+        "call"
+      ],
+      "conditions": [
+        "su_faro",
+        "not_su_faro",
+        "davanti_libero",
+        "not_davanti_libero"
+      ],
+      "tiles": [
+        [
+          5,
+          5
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          5,
+          8
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          7,
+          2
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          8,
+          2
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          8,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          8,
+          5
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          8,
+          6
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          8,
+          7
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          10
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          7,
+          0
+        ],
+        [
+          7,
+          10
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          8,
+          10
+        ],
+        [
+          9,
+          0
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          10,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          10,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          10,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          10,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          10,
+          5
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          10,
+          6
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          10,
+          7
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          10,
+          8
+        ],
+        [
+          0,
+          9
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          7,
+          5
+        ],
+        [
+          9,
+          5
+        ]
+      ],
+      "start": {
+        "x": 5,
+        "y": 5,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          5,
+          4
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          8,
+          5
+        ],
+        [
+          5,
+          8
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          10,
+          5
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "par": 18,
+      "par2": 24,
+      "difficulty": 4,
+      "challenge": true,
+      "solution": [
+        {
+          "kind": "def",
+          "children": [
+            {
+              "kind": "gira_a_sinistra"
+            },
+            {
+              "kind": "repeat",
+              "times": 4,
+              "children": [
+                {
+                  "kind": "while",
+                  "cond": "davanti_libero",
+                  "children": [
+                    {
+                      "kind": "avanti"
+                    },
+                    {
+                      "kind": "if",
+                      "cond": "su_faro",
+                      "children": [
+                        {
+                          "kind": "accendi"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "gira_a_sinistra"
+                }
+              ]
+            },
+            {
+              "kind": "while",
+              "cond": "not_su_faro",
+              "children": [
+                {
+                  "kind": "avanti"
+                }
+              ]
+            },
+            {
+              "kind": "accendi"
+            },
+            {
+              "kind": "gira_a_destra"
+            },
+            {
+              "kind": "if",
+              "cond": "davanti_libero",
+              "children": [
+                {
+                  "kind": "avanti"
+                },
+                {
+                  "kind": "avanti"
+                },
+                {
+                  "kind": "call"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "avanti"
+        },
+        {
+          "kind": "call"
+        }
+      ]
+    },
+    {
+      "id": "s33-ricamo-di-l07",
+      "world": 5,
+      "name": "Il ricamo di L-07",
+      "chapter": "Sfide di trasferimento",
+      "summary": "Un anello quadrato con otto petali di luce, quattro lunghi e quattro corti, disposti a simmetria. Ogni petalo porta due fari: uno alla base, uno sulla punta. La procedura ne ricama uno per volta; due cicli annidati fanno il giro completo.",
+      "log": "«L-07 ricama sempre lo stesso punto, ma non lo ripete mai uguale: la lunghezza del filo la decide la piattaforma.»",
+      "objective": "Accendi i 16 fari del ricamo: base e punta di tutti gli 8 petali.",
+      "concept": {
+        "title": "Un petalo, otto volte",
+        "badge": "32 · Sfide",
+        "body": "passo() ricama un solo petalo: gira verso l'esterno, esce finché c'è piattaforma accendendo i fari che incontra, torna indietro nello stesso modo e rimette la sonda nella direzione di marcia. Il ciclo annidato repeat 4 / repeat 2 lo chiama otto volte, due per lato, e gira agli angoli. I petali sono lunghi e corti: Finché davanti è libero li percorre tutti senza contarli.",
+        "snippet": "def passo():\n    gira_a_sinistra()\n    while davanti_libero():\n        avanti()\n        if su_faro():\n            accendi()\n    gira_a_destra()\n    gira_a_destra()\n    while davanti_libero():\n        avanti()\n        if su_faro():\n            accendi()\n    gira_a_sinistra()\n\nfor _ in range(4):\n    for _ in range(2):\n        passo()\n        avanti()\n    gira_a_destra()\n    avanti()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "gira_a_sinistra",
+        "repeat",
+        "if",
+        "while",
+        "def",
+        "call"
+      ],
+      "conditions": [
+        "su_faro",
+        "not_su_faro",
+        "davanti_libero",
+        "not_davanti_libero"
+      ],
+      "tiles": [
+        [
+          3,
+          3
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          7,
+          4
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          9,
+          4
+        ],
+        [
+          7,
+          5
+        ],
+        [
+          8,
+          5
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          5,
+          8
+        ],
+        [
+          5,
+          9
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          1,
+          4
+        ]
+      ],
+      "start": {
+        "x": 4,
+        "y": 3,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          7,
+          4
+        ],
+        [
+          9,
+          4
+        ],
+        [
+          7,
+          5
+        ],
+        [
+          8,
+          5
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          5,
+          9
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          1,
+          4
+        ]
+      ],
+      "par": 19,
+      "par2": 25,
+      "difficulty": 4,
+      "challenge": true,
+      "solution": [
+        {
+          "kind": "def",
+          "children": [
+            {
+              "kind": "gira_a_sinistra"
+            },
+            {
+              "kind": "while",
+              "cond": "davanti_libero",
+              "children": [
+                {
+                  "kind": "avanti"
+                },
+                {
+                  "kind": "if",
+                  "cond": "su_faro",
+                  "children": [
+                    {
+                      "kind": "accendi"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "gira_a_destra"
+            },
+            {
+              "kind": "gira_a_destra"
+            },
+            {
+              "kind": "while",
+              "cond": "davanti_libero",
+              "children": [
+                {
+                  "kind": "avanti"
+                },
+                {
+                  "kind": "if",
+                  "cond": "su_faro",
+                  "children": [
+                    {
+                      "kind": "accendi"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "gira_a_sinistra"
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "times": 4,
+          "children": [
+            {
+              "kind": "repeat",
+              "times": 2,
+              "children": [
+                {
+                  "kind": "call"
+                },
+                {
+                  "kind": "avanti"
+                }
+              ]
+            },
+            {
+              "kind": "gira_a_destra"
+            },
+            {
+              "kind": "avanti"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s12-anello-finale",
+      "world": 5,
+      "name": "Anello finale",
+      "chapter": "Missione finale",
+      "summary": "La prova finale: un anello, cinque fari e nessuna indicazione su dove siano. Un ciclo esterno, uno interno e il sensore.",
+      "log": "«Ho acceso l’ultimo faro. La luce ora è un cerchio: non ha un inizio, quindi non finisce.»",
+      "objective": "Accendi i 5 fari dell’anello percorrendolo tutto.",
+      "concept": {
+        "title": "Comporre gli strumenti",
+        "badge": "33 · Missione finale",
+        "body": "I cicli annidati descrivono un percorso: il ciclo esterno fa il giro dell’anello, quello interno compie i due passi di ogni lato. Il sensore decide se accendere.",
+        "snippet": "for _ in range(4):\n    for _ in range(2):\n        avanti()\n        if su_faro():\n            accendi()\n    gira_a_destra()"
+      },
+      "tools": [
+        "avanti",
+        "accendi",
+        "gira_a_destra",
+        "gira_a_sinistra",
+        "repeat",
+        "if",
+        "while",
+        "def",
+        "call"
+      ],
+      "conditions": [
+        "su_faro",
+        "not_su_faro",
+        "davanti_libero",
+        "not_davanti_libero"
+      ],
+      "tiles": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "start": {
+        "x": 0,
+        "y": 0,
+        "dir": "E"
+      },
+      "beacons": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "par": 6,
+      "par2": 8,
+      "difficulty": 3,
+      "solution": [
+        {
+          "kind": "repeat",
+          "times": 4,
+          "children": [
+            {
+              "kind": "repeat",
+              "times": 2,
+              "children": [
+                {
+                  "kind": "avanti"
+                },
+                {
+                  "kind": "if",
+                  "cond": "su_faro",
+                  "children": [
+                    {
+                      "kind": "accendi"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "gira_a_destra"
+            }
+          ]
+        }
+      ],
+      "challenge": true
+    }
+  ]
+}
