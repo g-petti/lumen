@@ -304,4 +304,11 @@ No environment variables, redirects or server functions: `dist/index.html` and t
 - Fonts: **Space Grotesk** and **JetBrains Mono** from [Google Fonts](https://fonts.google.com/), used under the SIL Open Font License; without a network connection system fonts are used.
 - No external UI, drag-and-drop, animation or i18n libraries: React, Zustand and Vite are the only runtime/build dependencies.
 
-The code and contents of this repository are released under the **MIT License** — see [LICENSE](LICENSE).
+The code and contents of this repository are released under the **GNU Affero General Public License v3.0 (AGPL-3.0)** — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+In short:
+
+- anyone, **companies included**, may use, copy, modify, host and even sell LUMEN;
+- **attribution is required**: every copy and modified version must keep the copyright notice, the credit "LUMEN by g-petti" and a link to the original repository;
+- if a modified version is **distributed or made available over a network**, its complete source code must be published under the same AGPL-3.0 license: modified versions cannot become proprietary;
+- modifications kept **private and never shared** do not have to be published.
