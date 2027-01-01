@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import { applyDraft, loadDraft } from './game/draft';
 import { bootstrapLevels } from './game/levels';
+import { applyDocumentLanguage, useGame } from './game/store';
 import './styles.css';
 
 const container = document.getElementById('root');
@@ -10,7 +11,9 @@ if (!container) throw new Error('Elemento #root non trovato');
 
 async function start() {
   // Levels are read at runtime from levels.json (public/), validated, with a bundled fallback.
-  const result = await bootstrapLevels();
+  const lang = useGame.getState().settings.language;
+  applyDocumentLanguage(lang);
+  const result = await bootstrapLevels(undefined, lang);
 
   // A valid local draft from the level editor takes precedence over the served file.
   const bootErrors = [...result.errors];

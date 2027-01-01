@@ -8,14 +8,16 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
+import type { Lang } from '../game/i18n';
 import {
   TOOL_COLOR,
-  TOOL_LABEL,
   findBlock,
   isContainer,
   isSameSlot,
   isTargetInside,
+  toolLabel,
 } from '../game/blocks';
+import { edgeScrollVelocity } from '../game/scroll';
 import { programOf, useGame } from '../game/store';
 import type { BlockKind, Program, ToolId } from '../game/types';
 import { ToolGlyph } from './Icons';
@@ -72,6 +74,61 @@ function toneOf(kind: BlockKind): 'blue' | 'amber' | 'violet' | 'teal' {
 }
 
 const TRASH_MIN_HIT = 72;
+
+function scrollableAlongY(el: Element | null): el is HTMLElement {
+  if (!(el instanceof HTMLElement)) return false;
+  if (el.scrollHeight <= el.clientHeight + 1) return false;
+  const overflowY = window.getComputedStyle(el).overflowY;
+  return overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay';
+}
+
+function nudgeScroll(el: HTMLElement, delta: number): boolean {
+  const before = el.scrollTop;
+  const max = Math.max(0, el.scrollHeight - el.clientHeight);
+  const next = Math.min(max, Math.max(0, before + delta));
+  if (next === before) return false;
+  el.scrollTop = next;
+  return true;
+}
+
+/**
+ * Continuous auto-scroll while dragging: scrolls the program list on mobile, the blocks
+ * panel on desktop, or the whole page when the pointer nears a viewport edge.
+ * Returns true when something actually scrolled, so the drop target can be recomputed.
+ */
+export function autoScrollAt(root: HTMLElement, x: number, y: number): boolean {
+  const nearX = (rect: DOMRect) => x >= rect.left - 32 && x <= rect.right + 32;
+
+  const inner = root.querySelector<HTMLElement>('[data-program-scroll]');
+  if (scrollableAlongY(inner)) {
+    const rect = inner.getBoundingClientRect();
+    if (nearX(rect) && y >= rect.top && y <= rect.bottom) {
+      const edge = Math.min(56, Math.max(22, rect.height * 0.24));
+      const velocity = edgeScrollVelocity(y, rect.top, rect.bottom, { edge, max: 14 });
+      if (velocity !== 0 && nudgeScroll(inner, velocity)) return true;
+    }
+  }
+
+  const panel = root.closest<HTMLElement>('.blocks-panel');
+  if (scrollableAlongY(panel)) {
+    const rect = panel.getBoundingClientRect();
+    if (nearX(rect) && y >= rect.top && y <= rect.bottom) {
+      const velocity = edgeScrollVelocity(y, rect.top, rect.bottom, { edge: 64, max: 14 });
+      if (velocity !== 0 && nudgeScroll(panel, velocity)) return true;
+    }
+  }
+
+  const page = document.scrollingElement;
+  if (scrollableAlongY(page)) {
+    const height = window.innerHeight;
+    if (y >= 0 && y <= height) {
+      const edge = Math.min(72, Math.max(36, height * 0.12));
+      const velocity = edgeScrollVelocity(y, 0, height, { edge, max: 16 });
+      if (velocity !== 0 && nudgeScroll(page, velocity)) return true;
+    }
+  }
+  return false;
+}
 
 /**
  * True when (px, py) is over the single trash button in the Blocks header.
@@ -177,6 +234,7 @@ export function BlockDragProvider({ children }: { children: ReactNode }) {
   const dragRef = useRef<DragSession | null>(null);
   const suppressClickRef = useRef(false);
   const suppressTimer = useRef<number | null>(null);
+  const rafRef = useRef<number | null>(null);
 
   const setDragBoth = (next: DragSession | null) => {
     dragRef.current = next;
@@ -235,6 +293,46 @@ export function BlockDragProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
+    const stopAutoScroll = () => {
+      if (rafRef.current != null) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+    };
+
+    const withTarget = (
+      current: DragSession,
+      root: HTMLElement | null,
+      x: number,
+      y: number,
+    ): DragSession => {
+      if (!root) return { ...current, active: true, x, y, target: null, overTrash: false };
+      const onTrash = isOverTrash(x, y, root);
+      const overTrash = onTrash && current.source.type === 'block';
+      const target = onTrash
+        ? null
+        : computeDropTarget(root, programOf(useGame.getState()), x, y, current.source);
+      return { ...current, active: true, x, y, target, overTrash };
+    };
+
+    const tickAutoScroll = () => {
+      rafRef.current = null;
+      const current = dragRef.current;
+      if (!current || !current.active) return;
+      const root = document.querySelector<HTMLElement>('[data-program-root]');
+      if (root && !isOverTrash(current.x, current.y, root) && autoScrollAt(root, current.x, current.y)) {
+        // The content moved under a still finger: recompute the insertion line right away.
+        setDragBoth(withTarget(current, root, current.x, current.y));
+      }
+      if (dragRef.current?.active) {
+        rafRef.current = window.requestAnimationFrame(tickAutoScroll);
+      }
+    };
+
+    const ensureAutoScroll = () => {
+      if (rafRef.current == null) rafRef.current = window.requestAnimationFrame(tickAutoScroll);
+    };
+
     const onMove = (event: PointerEvent) => {
       const current = dragRef.current;
       if (!current || event.pointerId !== current.pointerId) return;
@@ -243,27 +341,15 @@ export function BlockDragProvider({ children }: { children: ReactNode }) {
       event.preventDefault();
 
       const root = document.querySelector<HTMLElement>('[data-program-root]');
-      const onTrash = root ? isOverTrash(event.clientX, event.clientY, root) : false;
-      const overTrash = onTrash && current.source.type === 'block';
-      let target: DropTarget | null = null;
-      if (root && !onTrash) {
-        const programNow = programOf(useGame.getState());
-        target = computeDropTarget(root, programNow, event.clientX, event.clientY, current.source);
-
-        // Gentle auto-scroll when dragging near the edges of the blocks panel.
-        const scroller = root.closest('.blocks-panel') as HTMLElement | null;
-        if (scroller) {
-          const rect = scroller.getBoundingClientRect();
-          if (event.clientY < rect.top + 76 && event.clientY > rect.top - 120) scroller.scrollTop -= 12;
-          else if (event.clientY > rect.bottom - 76 && event.clientY < rect.bottom + 120) scroller.scrollTop += 12;
-        }
-      }
-      setDragBoth({ ...current, active: true, x: event.clientX, y: event.clientY, target, overTrash });
+      const next = withTarget(current, root, event.clientX, event.clientY);
+      setDragBoth(next);
+      if (next.active) ensureAutoScroll();
     };
 
     const finish = (event: PointerEvent, cancelled = false) => {
       const current = dragRef.current;
       if (!current || event.pointerId !== current.pointerId) return;
+      stopAutoScroll();
       if (current.active) armClickSuppression();
 
       if (!cancelled && current.active) {
@@ -297,6 +383,7 @@ export function BlockDragProvider({ children }: { children: ReactNode }) {
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopImmediatePropagation();
+        stopAutoScroll();
         if (current.active) armClickSuppression();
         setDragBoth(null);
       }
@@ -307,6 +394,7 @@ export function BlockDragProvider({ children }: { children: ReactNode }) {
     window.addEventListener('pointercancel', onPointerCancel);
     window.addEventListener('keydown', onKeyDown, true);
     return () => {
+      stopAutoScroll();
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerCancel);
@@ -378,6 +466,6 @@ export function BlockDragProvider({ children }: { children: ReactNode }) {
 }
 
 /** Convenience wrapper for palette chips. */
-export function dragSourceForTool(tool: ToolId): BlockDragSource {
-  return { type: 'palette', tool, label: TOOL_LABEL[tool], childCount: 0 };
+export function dragSourceForTool(tool: ToolId, lang: Lang = 'it'): BlockDragSource {
+  return { type: 'palette', tool, label: toolLabel(tool, lang), childCount: 0 };
 }

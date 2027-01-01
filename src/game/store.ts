@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import {
@@ -17,7 +18,8 @@ import {
   updateBlock,
 } from './blocks';
 import { simulate, starsFor, type Frame, type Simulation } from './engine';
-import { LEVELS, WORLDS, getLevelsData, levelAt } from './levels';
+import { detectLanguage, normalizeLang, t, type DictKey, type Lang, type TParams } from './i18n';
+import { LEVELS, WORLDS, getLevelsData, levelAt, localizeWorld } from './levels';
 import type { BlockKind, BlockNode, CondId, Level, Program, ToolId, WorldInfo } from './types';
 
 export const TEXT_SCALES = [0.9, 1, 1.1, 1.2, 1.3] as const;
@@ -39,6 +41,8 @@ export interface Settings {
   pythonHidden: boolean;
   textScale: number;
   speed: Speed;
+  /** Interface / blocks / Python language. Older saves without it fall back to Italian. */
+  language: Lang;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -48,6 +52,7 @@ export const DEFAULT_SETTINGS: Settings = {
   pythonHidden: true,
   textScale: 1,
   speed: 1,
+  language: 'it',
 };
 
 export type Playback = 'idle' | 'running' | 'paused' | 'done';
@@ -64,6 +69,8 @@ export interface DeletedSnapshot {
   levelId: string;
   program: Program;
   label: string;
+  /** True when the snapshot is a whole cleared program (toast wording), false for a single block. */
+  wholeProgram?: boolean;
 }
 
 export interface GameState {
@@ -116,6 +123,7 @@ export interface GameState {
   togglePython: (hidden?: boolean) => void;
   stepTextScale: (delta: -1 | 1) => void;
   setSpeed: (speed: Speed) => void;
+  setLanguage: (lang: Lang) => void;
 
   // Program editing
   selectBlock: (id: string | null) => void;
@@ -157,6 +165,15 @@ export function totalStars(progress: Record<string, ProgressEntry>): number {
   return Object.values(progress).reduce((sum, entry) => sum + (entry.stars ?? 0), 0);
 }
 
+/** Keeps `<html lang>`, the tab title and the meta description in sync with the active language. */
+export function applyDocumentLanguage(lang: Lang): void {
+  if (typeof document === 'undefined') return;
+  document.documentElement.lang = lang;
+  document.title = t(lang, 'meta.titleSuffix');
+  const meta = document.querySelector('meta[name="description"]');
+  if (meta) meta.setAttribute('content', t(lang, 'meta.description'));
+}
+
 function normalizeSettings(input: Partial<Settings> | undefined): Settings {
   const source = input ?? {};
   const merged = { ...DEFAULT_SETTINGS, ...source };
@@ -175,6 +192,7 @@ function normalizeSettings(input: Partial<Settings> | undefined): Settings {
   merged.speed = (SPEEDS as readonly number[]).includes(Number(merged.speed))
     ? (Number(merged.speed) as Speed)
     : DEFAULT_SETTINGS.speed;
+  merged.language = source.language === undefined ? DEFAULT_SETTINGS.language : normalizeLang(source.language);
   return merged;
 }
 
@@ -308,7 +326,7 @@ export const useGame = create<GameState>()(
         if (!level.tools.includes(kind)) return;
         const program = programOf(state);
         if (kind === 'def' && program.some((block) => block.kind === 'def')) {
-          get().notify('C’è già una Procedura in questo settore: una sola per settore.', 'warn');
+          get().notify(t(state.settings.language, 'toast.duplicateProcedure'), 'warn');
           return;
         }
         if (parentId !== null) {
@@ -330,7 +348,7 @@ export const useGame = create<GameState>()(
         levelIndex: 0,
         programs: {},
         progress: {},
-        settings: { ...DEFAULT_SETTINGS },
+        settings: { ...DEFAULT_SETTINGS, language: detectLanguage() },
         teacherMode: false,
         seenWorlds: [],
         tutorialDone: false,
@@ -394,7 +412,7 @@ export const useGame = create<GameState>()(
           const next = !get().teacherMode;
           set({ teacherMode: next });
           get().notify(
-            next ? 'Modalità docente attiva: puoi aprire l’editor dei settori.' : 'Modalità docente disattivata.',
+            t(get().settings.language, next ? 'toast.teacherOn' : 'toast.teacherOff'),
             'info',
           );
         },
@@ -407,7 +425,7 @@ export const useGame = create<GameState>()(
           const world = WORLDS[level.world] ?? null;
           if (!world) return;
           set({
-            worldCard: world,
+            worldCard: localizeWorld(world, state.settings.language),
             seenWorlds: [...state.seenWorlds, level.world],
           });
         },
@@ -442,6 +460,19 @@ export const useGame = create<GameState>()(
           if (!(SPEEDS as readonly number[]).includes(speed)) return;
           set({ settings: { ...get().settings, speed } });
         },
+        setLanguage: (lang) => {
+          const wanted = normalizeLang(lang);
+          const state = get();
+          if (state.settings.language === wanted) return;
+          // Programs, stars and progress stay; only the last run/trace and its messages are cleared.
+          set({
+            settings: { ...state.settings, language: wanted },
+            ...freshRuntime(),
+            selectedBlockId: null,
+            hoveredBlockId: null,
+          });
+          applyDocumentLanguage(wanted);
+        },
 
         selectBlock: (id) => set({ selectedBlockId: id }),
         hoverBlock: (id) => set({ hoveredBlockId: id }),
@@ -457,7 +488,7 @@ export const useGame = create<GameState>()(
           const program = programOf(state);
           const loc = findBlock(program, id);
           if (!loc) return;
-          const label = blockShortLabel(loc.block);
+          const label = blockShortLabel(loc.block, state.settings.language);
           const { program: next, removed } = removeBlock(program, id);
           if (!removed) return;
           const selected = state.selectedBlockId;
@@ -465,9 +496,9 @@ export const useGame = create<GameState>()(
           commitProgram(next, {
             selectedBlockId: keepSelection ? selected : null,
             hoveredBlockId: null,
-            lastDeleted: { levelId: level.id, program, label },
+            lastDeleted: { levelId: level.id, program, label, wholeProgram: false },
           });
-          get().notify(`«${label}» eliminato.`, 'info', 'undo');
+          get().notify(t(state.settings.language, 'toast.blockDeleted', { label }), 'info', 'undo');
         },
         undoDelete: () => {
           const state = get();
@@ -481,7 +512,10 @@ export const useGame = create<GameState>()(
             selectedBlockId: null,
             hoveredBlockId: null,
           });
-          get().notify(snapshot.label === 'programma' ? 'Programma ripristinato.' : 'Blocco ripristinato.', 'ok');
+          get().notify(
+            t(state.settings.language, snapshot.wholeProgram ? 'toast.programRestored' : 'toast.blockRestored'),
+            'ok',
+          );
         },
         moveBlockTo: (blockId, parentId, index) => {
           const state = get();
@@ -511,20 +545,20 @@ export const useGame = create<GameState>()(
           commitProgram([], {
             selectedBlockId: null,
             hoveredBlockId: null,
-            lastDeleted: { levelId: level.id, program, label: 'programma' },
+            lastDeleted: { levelId: level.id, program, label: 'programma', wholeProgram: true },
           });
-          get().notify('Programma svuotato.', 'info', 'undo');
+          get().notify(t(state.settings.language, 'toast.programCleared'), 'info', 'undo');
         },
 
         startRun: () => {
           const state = get();
           const program = programOf(state);
           if (program.length === 0) {
-            get().notify('Aggiungi almeno un blocco prima di eseguire.', 'warn');
+            get().notify(t(state.settings.language, 'toast.addBlockFirst'), 'warn');
             return;
           }
           const level = currentLevel(state);
-          const simulation = simulate(level, program);
+          const simulation = simulate(level, program, state.settings.language);
           set({
             simulation,
             frames: simulation.frames,
@@ -570,11 +604,11 @@ export const useGame = create<GameState>()(
           if (state.playback === 'idle' || !state.simulation) {
             const program = programOf(state);
             if (program.length === 0) {
-              get().notify('Aggiungi almeno un blocco prima di eseguire.', 'warn');
+              get().notify(t(state.settings.language, 'toast.addBlockFirst'), 'warn');
               return;
             }
             const level = currentLevel(state);
-            const simulation = simulate(level, program);
+            const simulation = simulate(level, program, state.settings.language);
             set({
               simulation,
               frames: simulation.frames,
@@ -650,7 +684,9 @@ export const useGame = create<GameState>()(
           levelIndex,
           programs: sanitizePrograms(incoming.programs),
           progress: sanitizeProgress(incoming.progress),
-          settings: normalizeSettings(incoming.settings),
+          // A brand-new player has no saved settings: keep the browser-detected language.
+          settings:
+            incoming.settings === undefined ? current.settings : normalizeSettings(incoming.settings),
           teacherMode: Boolean(incoming.teacherMode ?? incoming.unlockAll),
           seenWorlds,
           tutorialDone: Boolean(incoming.tutorialDone),
@@ -663,9 +699,20 @@ export const useGame = create<GameState>()(
           toast: null,
         };
       },
+      onRehydrateStorage: () => (state) => {
+        if (state) applyDocumentLanguage(state.settings.language);
+      },
     },
   ),
 );
+
+/** Convenience hook for components that need the active language and its translator. */
+export function useI18n(): { lang: Lang; t: (key: DictKey, params?: TParams) => string } {
+  const lang = useGame((state) => state.settings.language);
+  // Keep the translator stable per language: effects and memos can safely depend on it.
+  const translate = useCallback((key: DictKey, params?: TParams) => t(lang, key, params), [lang]);
+  return { lang, t: translate };
+}
 
 /** Convenience hook for components that need the current level and its program. */
 export function useCurrentLevel(): { level: Level; program: Program } {

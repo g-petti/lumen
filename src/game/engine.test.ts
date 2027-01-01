@@ -40,12 +40,28 @@ describe('motore di gioco', () => {
     expect(sim.success).toBe(false);
   });
 
-  it('accendi() su una cella vuota non è un errore fatale ma non accende nulla', () => {
+  it('accendi() dove non c’è un faro è un errore e ferma il programma', () => {
     const lvl = byId('s01-primo-contatto');
     const sim = simulate(lvl, [tree('accendi'), tree('avanti'), tree('accendi'), tree('avanti'), tree('accendi')]);
+    expect(sim.outcome).toBe('error');
+    expect(sim.success).toBe(false);
+    const last = sim.frames.at(-1);
+    expect(last?.kind).toBe('error');
+    expect(last?.tone).toBe('error');
+    expect(last?.errorCode).toBe('no_beacon');
+    expect(last?.message).toMatch(/nessun faro sotto la sonda/);
+    // The run stops on the very first block: nothing was lit and no step was counted.
+    expect(sim.frames).toHaveLength(2);
+    expect(sim.totalSteps).toBe(0);
+    expect(last?.lit).toEqual([false, false]);
+  });
+
+  it('accendi() su un faro già acceso resta innocuo', () => {
+    const lvl = byId('s01-primo-contatto');
+    const sim = simulate(lvl, [tree('avanti'), tree('accendi'), tree('accendi'), tree('avanti'), tree('accendi')]);
     expect(sim.outcome).toBe('success');
-    expect(sim.frames[1].tone).toBe('warn');
-    expect(sim.frames[1].message).toMatch(/nessun faro/);
+    expect(sim.frames[3].message).toMatch(/già acceso/);
+    expect(sim.frames[3].tone).toBe('info');
   });
 
   it('il blocco Ripeti esegue il corpo il numero di volte richiesto', () => {

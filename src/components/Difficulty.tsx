@@ -1,4 +1,5 @@
-import { DIFFICULTY_IDS, DIFFICULTY_LABEL } from '../game/levels';
+import { DIFFICULTY_IDS, difficultyLabel } from '../game/levels';
+import { useI18n } from '../game/store';
 import type { Level } from '../game/types';
 
 /**
@@ -14,13 +15,15 @@ export function DifficultyDots({
   withLabel?: boolean;
   className?: string;
 }) {
-  const label = DIFFICULTY_LABEL[level.difficulty];
+  const { lang, t } = useI18n();
+  const label = difficultyLabel(level.difficulty, lang);
+  const title = t('diff.title', { label });
   return (
     <span
       className={`diff${className ? ` ${className}` : ''}`}
       data-diff={level.difficulty}
-      title={`Difficoltà: ${label}`}
-      aria-label={`Difficoltà: ${label}`}
+      title={title}
+      aria-label={title}
     >
       <span className="diff-dots" aria-hidden="true">
         {DIFFICULTY_IDS.map((value) => (

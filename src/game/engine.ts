@@ -1,4 +1,5 @@
-import { COND_CODE, countBlocks } from './blocks';
+import { actionCode, condCode, countBlocks, procedureName } from './blocks';
+import { t, type DictKey, type Lang } from './i18n';
 import { generatePython } from './python';
 import type { BlockNode, CondId, Dir, Level, Program } from './types';
 
@@ -11,6 +12,11 @@ export const DIR_INFO: Record<Dir, { dx: number; dy: number; right: Dir; left: D
   W: { dx: -1, dy: 0, right: 'N', left: 'S', label: 'Ovest', short: 'O' },
   N: { dx: 0, dy: -1, right: 'E', left: 'W', label: 'Nord', short: 'N' },
 };
+
+/** Compass label in the requested language (Est/Sud/Ovest/Nord · East/South/West/North). */
+export function dirLabel(dir: Dir, lang: Lang = 'it'): string {
+  return t(lang, `dir.${dir}` as DictKey);
+}
 
 export interface ProbeState {
   x: number;
@@ -37,6 +43,9 @@ export type FrameKind =
 
 export type Tone = 'info' | 'ok' | 'warn' | 'error' | 'system';
 
+/** Structured cause of a runtime error, used to build targeted hints. */
+export type ErrorCode = 'off_tile' | 'no_beacon' | 'steps' | 'ops' | 'missing_def' | 'recursion';
+
 export interface Frame extends SimState {
   /** Index in the full trace (0 = initial state). */
   index: number;
@@ -50,6 +59,8 @@ export interface Frame extends SimState {
   step: number;
   tone: Tone;
   countsAsStep: boolean;
+  /** Only on error frames: which kind of failure stopped the run. */
+  errorCode?: ErrorCode;
 }
 
 export type SimulationOutcome = 'success' | 'incomplete' | 'error';
@@ -112,6 +123,7 @@ export function evaluateCondition(cond: CondId, level: Level, state: SimState): 
 
 interface Ctx {
   level: Level;
+  lang: Lang;
   py: ReturnType<typeof generatePython>;
   frames: Frame[];
   state: SimState;
@@ -119,6 +131,7 @@ interface Ctx {
   ops: number;
   halted: boolean;
   errorMessage: string;
+  errorCode?: ErrorCode;
   defs: Record<string, BlockNode>;
   callDepth: number;
 }
@@ -128,10 +141,12 @@ interface Ctx {
  * The trace is pure data: stepping, pausing, highlighting and replays all
  * read from it, so no side effects can leak between runs.
  */
-export function simulate(level: Level, program: Program): Simulation {
-  const py = generatePython(program);
+export function simulate(level: Level, program: Program, lang: Lang = 'it'): Simulation {
+  const py = generatePython(program, lang);
+  const proc = procedureName(lang);
   const ctx: Ctx = {
     level,
+    lang,
     py,
     frames: [],
     state: initialState(level),
@@ -146,24 +161,26 @@ export function simulate(level: Level, program: Program): Simulation {
   pushFrame(ctx, {
     kind: 'start',
     blockId: null,
-    message: 'Sonda pronta. Avvia il programma.',
+    message: t(lang, 'engine.start'),
     tone: 'system',
     countsAsStep: false,
   });
 
   const lineOf = (blockId: string) => py.lineOfBlock[blockId] ?? null;
 
-  const fail = (blockId: string, message: string) => {
+  const fail = (blockId: string, message: string, errorCode: ErrorCode) => {
     if (ctx.halted) return;
     ctx.halted = true;
     ctx.errorMessage = message;
+    ctx.errorCode = errorCode;
     pushFrame(ctx, {
       kind: 'error',
       blockId,
       line: lineOf(blockId),
-      message: `Errore: ${message}`,
+      message: t(lang, 'engine.errorPrefix', { message }),
       tone: 'error',
       countsAsStep: false,
+      errorCode,
     });
   };
 
@@ -171,7 +188,7 @@ export function simulate(level: Level, program: Program): Simulation {
     if (ctx.halted) return false;
     ctx.ops += 1;
     if (ctx.ops > MAX_OPS) {
-      fail(blockId, 'troppi passi: il programma non termina o è troppo lungo.');
+      fail(blockId, t(lang, 'engine.tooManyOps'), 'ops');
       return false;
     }
     return true;
@@ -180,7 +197,7 @@ export function simulate(level: Level, program: Program): Simulation {
   const beginAction = (blockId: string): boolean => {
     if (ctx.halted) return false;
     if (ctx.actions >= MAX_ACTIONS) {
-      fail(blockId, `troppi passi (massimo ${MAX_ACTIONS}): controlla i cicli.`);
+      fail(blockId, t(lang, 'engine.tooManySteps', { max: MAX_ACTIONS }), 'steps');
       return false;
     }
     ctx.actions += 1;
@@ -194,7 +211,10 @@ export function simulate(level: Level, program: Program): Simulation {
       kind: 'check',
       blockId,
       line: indentLine,
-      message: `${COND_CODE[cond]} → ${value ? 'vero' : 'falso'}`,
+      message: t(lang, 'engine.check', {
+        code: condCode(cond, lang),
+        value: t(lang, value ? 'engine.true' : 'engine.false'),
+      }),
       tone: value ? 'ok' : 'info',
       countsAsStep: false,
     });
@@ -218,7 +238,7 @@ export function simulate(level: Level, program: Program): Simulation {
         const nx = ctx.state.probe.x + info.dx;
         const ny = ctx.state.probe.y + info.dy;
         if (!hasTile(ctx.level, nx, ny)) {
-          fail(block.id, 'la sonda è arrivata sul bordo della piattaforma. Controlla la rotta.');
+          fail(block.id, t(lang, 'engine.offTile'), 'off_tile');
           return;
         }
         if (!beginAction(block.id)) return;
@@ -227,7 +247,7 @@ export function simulate(level: Level, program: Program): Simulation {
           kind: 'move',
           blockId: block.id,
           line: blockLine,
-          message: `avanti() → (${nx}, ${ny})`,
+          message: t(lang, 'engine.move', { code: actionCode('avanti', lang), x: nx, y: ny }),
           tone: 'info',
           countsAsStep: true,
         });
@@ -241,7 +261,7 @@ export function simulate(level: Level, program: Program): Simulation {
           kind: 'turn',
           blockId: block.id,
           line: blockLine,
-          message: `gira_a_destra() → ora guarda ${DIR_INFO[next].label}`,
+          message: t(lang, 'engine.turn', { code: actionCode('gira_a_destra', lang), dir: dirLabel(next, lang) }),
           tone: 'info',
           countsAsStep: true,
         });
@@ -255,30 +275,26 @@ export function simulate(level: Level, program: Program): Simulation {
           kind: 'turn',
           blockId: block.id,
           line: blockLine,
-          message: `gira_a_sinistra() → ora guarda ${DIR_INFO[next].label}`,
+          message: t(lang, 'engine.turn', { code: actionCode('gira_a_sinistra', lang), dir: dirLabel(next, lang) }),
           tone: 'info',
           countsAsStep: true,
         });
         return;
       }
       case 'accendi': {
-        if (!tick(block.id) || !beginAction(block.id)) return;
+        if (!tick(block.id)) return;
         const index = beaconAt(ctx.level, ctx.state.probe.x, ctx.state.probe.y);
         if (index < 0) {
+          fail(block.id, t(lang, 'engine.noBeacon'), 'no_beacon');
+          return;
+        }
+        if (!beginAction(block.id)) return;
+        if (ctx.state.lit[index]) {
           pushFrame(ctx, {
             kind: 'light',
             blockId: block.id,
             line: blockLine,
-            message: 'accendi() → nessun faro sotto la sonda',
-            tone: 'warn',
-            countsAsStep: true,
-          });
-        } else if (ctx.state.lit[index]) {
-          pushFrame(ctx, {
-            kind: 'light',
-            blockId: block.id,
-            line: blockLine,
-            message: `accendi() → il faro ${index + 1} è già acceso`,
+            message: t(lang, 'engine.alreadyLit', { code: actionCode('accendi', lang), n: index + 1 }),
             tone: 'info',
             countsAsStep: true,
           });
@@ -288,7 +304,12 @@ export function simulate(level: Level, program: Program): Simulation {
             kind: 'light',
             blockId: block.id,
             line: blockLine,
-            message: `accendi() → faro ${index + 1} acceso (${litCount(ctx.state.lit)}/${ctx.level.beacons.length})`,
+            message: t(lang, 'engine.lit', {
+              code: actionCode('accendi', lang),
+              n: index + 1,
+              lit: litCount(ctx.state.lit),
+              total: ctx.level.beacons.length,
+            }),
             tone: 'ok',
             countsAsStep: true,
           });
@@ -328,7 +349,7 @@ export function simulate(level: Level, program: Program): Simulation {
           kind: 'def',
           blockId: block.id,
           line: blockLine,
-          message: 'def passo(): procedura registrata',
+          message: t(lang, 'engine.def', { procDef: t(lang, 'proc.def') }),
           tone: 'system',
           countsAsStep: false,
         });
@@ -338,18 +359,18 @@ export function simulate(level: Level, program: Program): Simulation {
         if (!tick(block.id)) return;
         const definition = ctx.defs.passo;
         if (!definition) {
-          fail(block.id, 'passo() non è ancora definita. Metti il blocco «Procedura» prima della chiamata.');
+          fail(block.id, t(lang, 'engine.missingDef', { proc }), 'missing_def');
           return;
         }
         if (ctx.callDepth >= 40) {
-          fail(block.id, 'troppi richiami annidati di passo(). Controlla la ricorsione.');
+          fail(block.id, t(lang, 'engine.recursion', { proc }), 'recursion');
           return;
         }
         pushFrame(ctx, {
           kind: 'call',
           blockId: block.id,
           line: blockLine,
-          message: 'passo() → eseguo la procedura',
+          message: t(lang, 'engine.call', { proc }),
           tone: 'system',
           countsAsStep: false,
         });
@@ -372,7 +393,7 @@ export function simulate(level: Level, program: Program): Simulation {
       pushFrame(ctx, {
         kind: 'success',
         blockId: null,
-        message: 'Tutti i fari sono accesi. Missione compiuta!',
+        message: t(lang, 'engine.success'),
         tone: 'ok',
         countsAsStep: false,
       });
@@ -381,7 +402,10 @@ export function simulate(level: Level, program: Program): Simulation {
       pushFrame(ctx, {
         kind: 'incomplete',
         blockId: null,
-        message: `Missione incompleta: mancano ${missing} ${missing === 1 ? 'faro' : 'fari'}.`,
+        message: t(lang, missing === 1 ? 'engine.incomplete.one' : 'engine.incomplete.many', {
+          n: missing,
+          unit: t(lang, missing === 1 ? 'engine.unit.one' : 'engine.unit.many'),
+        }),
         tone: 'warn',
         countsAsStep: false,
       });
@@ -403,7 +427,10 @@ export function simulate(level: Level, program: Program): Simulation {
 
 function pushFrame(
   ctx: Ctx,
-  data: Pick<Frame, 'kind' | 'blockId' | 'message' | 'tone' | 'countsAsStep'> & { line?: number | null },
+  data: Pick<Frame, 'kind' | 'blockId' | 'message' | 'tone' | 'countsAsStep'> & {
+    line?: number | null;
+    errorCode?: ErrorCode;
+  },
 ) {
   ctx.frames.push({
     index: ctx.frames.length,
@@ -416,6 +443,7 @@ function pushFrame(
     step: ctx.actions,
     tone: data.tone,
     countsAsStep: data.countsAsStep,
+    ...(data.errorCode ? { errorCode: data.errorCode } : {}),
   });
 }
 
@@ -427,23 +455,17 @@ export function starsFor(level: Level, program: Program): 1 | 2 | 3 {
   return 1;
 }
 
-export function formatFrameKind(kind: FrameKind): string {
+export function formatFrameKind(kind: FrameKind, lang: Lang = 'it'): string {
   switch (kind) {
     case 'start':
-      return 'Pronta';
     case 'check':
-      return 'Verifica';
     case 'def':
-      return 'Procedura';
     case 'call':
-      return 'Chiamata';
     case 'success':
-      return 'Completata';
     case 'incomplete':
-      return 'Incompleta';
     case 'error':
-      return 'Errore';
+      return t(lang, `frameKind.${kind}` as DictKey);
     default:
-      return 'Azione';
+      return t(lang, 'frameKind.action');
   }
 }

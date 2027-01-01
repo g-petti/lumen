@@ -1,7 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { draftExists } from '../game/draft';
-import { DIFFICULTY_LABEL, LEVELS, TOTAL_STARS, getLevel, levelsByWorld, sectorLabel } from '../game/levels';
-import { totalStars, useGame } from '../game/store';
+import {
+  LEVELS,
+  TOTAL_STARS,
+  difficultyLabel,
+  getLevel,
+  levelsByWorld,
+  localizeLevel,
+  localizeStory,
+  sectorLabel,
+} from '../game/levels';
+import { totalStars, useGame, useI18n } from '../game/store';
 import { DifficultyDots } from './Difficulty';
 import { IconEdit, IconPlay, IconSpark, IconStar, IconTrophy, IconX } from './Icons';
 
@@ -13,6 +22,8 @@ export function LevelPicker() {
   const closeModal = useGame((state) => state.closeModal);
   const openModal = useGame((state) => state.openModal);
   const toggleTeacherMode = useGame((state) => state.toggleTeacherMode);
+  const { lang, t } = useI18n();
+  const story = localizeStory(lang);
 
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const selectedRef = useRef<HTMLButtonElement | null>(null);
@@ -31,8 +42,8 @@ export function LevelPicker() {
 
   const stars = totalStars(progress);
   const total = TOTAL_STARS();
-  const worlds = levelsByWorld();
-  const selected = getLevel(selectedIndex);
+  const worlds = levelsByWorld(lang);
+  const selected = localizeLevel(getLevel(selectedIndex), lang);
   const selectedRecord = progress[selected.id];
 
   const playSelected = () => {
@@ -57,11 +68,11 @@ export function LevelPicker() {
       >
         <div className="modal-head">
           <div>
-            <div className="eyebrow">Missione Alba · Il diario del Prof. Netto</div>
-            <h2 id="level-picker-title">Settori</h2>
+            <div className="eyebrow">{story.title}</div>
+            <h2 id="level-picker-title">{t('picker.title')}</h2>
           </div>
           <div className="modal-head-right">
-            <span className="modal-stars" title={`Stelle conquistate: ${stars} su ${total}`}>
+            <span className="modal-stars" title={t('topbar.starsTitle', { stars, total })}>
               <IconStar size={15} />
               <b>{stars}</b>/{total}
             </span>
@@ -69,8 +80,8 @@ export function LevelPicker() {
               type="button"
               className="modal-close"
               onClick={closeModal}
-              aria-label="Chiudi la mappa dei settori"
-              title="Chiudi (Esc)"
+              aria-label={t('picker.closeAria')}
+              title={t('common.closeEsc')}
             >
               <IconX size={17} />
             </button>
@@ -82,9 +93,9 @@ export function LevelPicker() {
             const done = items.filter(({ level }) => progress[level.id]?.completed).length;
             const worldStars = items.reduce((sum, { level }) => sum + (progress[level.id]?.stars ?? 0), 0);
             return (
-              <section className="world-block" key={world.id} aria-label={`Mondo ${world.id}: ${world.name}`}>
+              <section className="world-block" key={world.id} aria-label={t('picker.worldAria', { id: world.id, name: world.name })}>
                 <div className="world-head">
-                  <span className="world-badge">Mondo {world.id}</span>
+                  <span className="world-badge">{t('topbar.worldLabel', { id: world.id })}</span>
                   <span className="world-name">{world.name}</span>
                   <span className="world-sub">{world.chapter}</span>
                   <span className="world-count">
@@ -115,8 +126,17 @@ export function LevelPicker() {
                         ref={selectedCard ? selectedRef : undefined}
                         aria-pressed={selectedCard}
                         aria-current={current ? 'step' : undefined}
-                        aria-label={`${sectorLabel(level)} · ${level.name}, difficoltà ${DIFFICULTY_LABEL[level.difficulty]}, ${earnedStars} stelle su 3`}
-                        title={`${sectorLabel(level)} · ${level.name} · difficoltà ${DIFFICULTY_LABEL[level.difficulty]}`}
+                        aria-label={t('picker.cardAria', {
+                          sector: sectorLabel(level, lang),
+                          name: level.name,
+                          diff: difficultyLabel(level.difficulty, lang),
+                          stars: earnedStars,
+                        })}
+                        title={t('picker.cardTitle', {
+                          sector: sectorLabel(level, lang),
+                          name: level.name,
+                          diff: difficultyLabel(level.difficulty, lang),
+                        })}
                         onClick={() => setSelectedIndex(index)}
                         onDoubleClick={() => {
                           const changed = loadLevel(index);
@@ -126,7 +146,7 @@ export function LevelPicker() {
                         <span className="level-num">{String(level.sector).padStart(2, '0')}</span>
                         {level.difficulty === 4 && (
                           <span className="brutal-tag" aria-hidden="true">
-                            Brutale
+                            {t('picker.brutal')}
                           </span>
                         )}
                         <span className="level-name">{level.name}</span>
@@ -158,22 +178,24 @@ export function LevelPicker() {
         <div className="level-detail" aria-live="polite">
           <div className="level-detail-text">
             <div className="level-detail-head">
-              <span className="detail-sector">{sectorLabel(selected).toUpperCase()}</span>
+              <span className="detail-sector">{sectorLabel(selected, lang).toUpperCase()}</span>
               <strong>{selected.name}</strong>
               <DifficultyDots level={selected} withLabel />
               {selectedRecord?.completed && (
-                <span className="detail-record" title="Miglior risultato">
+                <span className="detail-record" title={t('picker.bestTitle')}>
                   {selectedRecord.stars}★
-                  {selectedRecord.bestBlocks != null ? ` · ${selectedRecord.bestBlocks} blocchi` : ''}
+                  {selectedRecord.bestBlocks != null
+                    ? ` · ${t('picker.blocksCount', { n: selectedRecord.bestBlocks })}`
+                    : ''}
                 </span>
               )}
             </div>
             <p className="level-log">{selected.log}</p>
             <p className="level-detail-summary">{selected.summary}</p>
           </div>
-          <button type="button" className="btn-primary play-sector" onClick={playSelected} title={`Apri ${selected.name}`}>
+          <button type="button" className="btn-primary play-sector" onClick={playSelected} title={t('picker.openTitle', { name: selected.name })}>
             <IconPlay size={14} />
-            <span>Gioca</span>
+            <span>{t('picker.play')}</span>
           </button>
         </div>
 
@@ -184,18 +206,18 @@ export function LevelPicker() {
             role="switch"
             aria-checked={teacherMode}
             onClick={toggleTeacherMode}
-            title="Attiva la modalità docente per modificare i settori"
+            title={t('picker.teacherTitle')}
           >
             <span className="switch" aria-hidden="true" />
             <span>
-              <b>Modalità docente</b>
-              <em>{teacherMode ? 'attiva' : 'per modificare i livelli'}</em>
+              <b>{t('picker.teacherMode')}</b>
+              <em>{teacherMode ? t('picker.teacherOn') : t('picker.teacherOffHint')}</em>
             </span>
           </button>
           <div className="modal-foot-actions">
             {hasDraft && (
-              <span className="draft-chip" title="È attiva una bozza locale dell’editor">
-                bozza locale
+              <span className="draft-chip" title={t('picker.draftTitle')}>
+                {t('picker.draft')}
               </span>
             )}
             {teacherMode && (
@@ -203,10 +225,10 @@ export function LevelPicker() {
                 type="button"
                 className="btn-ghost editor-open"
                 onClick={() => openModal('editor')}
-                title="Apri l’editor dei settori"
+                title={t('picker.editorTitle')}
               >
                 <IconEdit size={15} />
-                <span>Editor</span>
+                <span>{t('picker.editor')}</span>
               </button>
             )}
             <span className="modal-hint">
@@ -217,7 +239,7 @@ export function LevelPicker() {
 
         {stars === total && (
           <div className="sr-only" role="status">
-            <IconTrophy size={12} /> Tutti i settori completati con il massimo delle stelle.
+            <IconTrophy size={12} /> {t('picker.allDone')}
           </div>
         )}
       </div>

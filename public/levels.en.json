@@ -1,0 +1,508 @@
+{
+  "version": 1,
+  "story": {
+    "title": "Dawn Mission — Prof. Netto’s Diary",
+    "epilogue": "Dawn Mission accomplished.\nProf. Netto’s diary closes here.\n\n— G."
+  },
+  "worlds": [
+    {
+      "id": 1,
+      "name": "Low orbit",
+      "short": "Orbit",
+      "chapter": "Sequence",
+      "intro": "Dawn Mission. Prof. Netto has left. From Earth, his students pilot the L-07 probe."
+    },
+    {
+      "id": 2,
+      "name": "Asteroid belt",
+      "short": "Belt",
+      "chapter": "Loops",
+      "intro": "The asteroid belt is a matter of rhythm: those who repeat well get through."
+    },
+    {
+      "id": 3,
+      "name": "Unstable orbits",
+      "short": "Orbits",
+      "chapter": "Sensors and decisions",
+      "intro": "Mars is close, but its orbit is unstable. Prof. Netto starts trusting the sensors."
+    },
+    {
+      "id": 4,
+      "name": "Deep space",
+      "short": "Deep space",
+      "chapter": "Procedures",
+      "intro": "Before the descent we need safe procedures. The Professor stops telling us what to do and starts asking to be called."
+    },
+    {
+      "id": 5,
+      "name": "Light horizon",
+      "short": "Horizon",
+      "chapter": "Transfer challenges",
+      "intro": "The last mile, then the ground. The light guiding Prof. Netto is the one his students lit."
+    }
+  ],
+  "levels": [
+    {
+      "id": "s01-primo-contatto",
+      "name": "First contact",
+      "chapter": "Sequence",
+      "summary": "Move the probe and light the first two beacons on the edge of the platform.",
+      "log": "«L-07 is your hand. Mine, for now, is shaking.»",
+      "objective": "Light the 2 beacons on the platform.",
+      "concept": {
+        "title": "Instructions in sequence",
+        "badge": "01 · Sequenza",
+        "body": "The computer runs the blocks one after another, from top to bottom. Each block becomes a line of Python.",
+        "snippet": "forward()\nlight()"
+      }
+    },
+    {
+      "id": "s02-curva-di-rotta",
+      "name": "Change of course",
+      "chapter": "Sequence",
+      "summary": "The platform turns: rotate the probe at the right moment and reach the beacon at the end.",
+      "log": "«Looking far ahead is no use if you don’t know where to turn.»",
+      "objective": "Light the 2 beacons along the elbow-shaped path.",
+      "concept": {
+        "title": "Turning right",
+        "badge": "02 · Sequenza",
+        "body": "turn_right() rotates the probe by 90° without moving it. After the turn, forward() moves it in the new direction.",
+        "snippet": "turn_right()\nforward()"
+      }
+    },
+    {
+      "id": "s13-bussola",
+      "name": "Compass",
+      "chapter": "Sequence",
+      "summary": "The route changes twice: once to the left and once to the right. Pick the right turn to reach the beacons.",
+      "log": "«A compass does not tell you where to go: it tells you where you are.»",
+      "objective": "Light the 3 beacons following the Z-shaped route.",
+      "concept": {
+        "title": "Choosing the turn",
+        "badge": "03 · Sequenza",
+        "body": "turn_left() and turn_right() rotate the probe by 90° in opposite directions. The “Turn right” or “Turn left” block changes the direction of the following steps.",
+        "snippet": "turn_left()\nforward()"
+      }
+    },
+    {
+      "id": "s14-scala-di-luce",
+      "name": "Stairway of light",
+      "chapter": "Sequence",
+      "summary": "A stairway of platforms climbs, turns and climbs down again. Plan the sequence and light a beacon on every landing.",
+      "log": "«Every light is a step. One at a time.»",
+      "objective": "Light the 4 beacons along the stairway.",
+      "concept": {
+        "title": "Planning a sequence",
+        "badge": "04 · Sequenza",
+        "body": "Before running, read the route and break it into steps, turns and lights. Every block is an instruction: the order is part of the solution.",
+        "snippet": "forward()\nlight()\nturn_right()\nforward()"
+      }
+    },
+    {
+      "id": "s24-circuito-cieco",
+      "name": "The blind circuit",
+      "chapter": "Sequence",
+      "summary": "A square ring with four outer terminals, one per corner, and eight beacons to light. No sensors, no loops: just a route to count step by step, choosing the right order so you never have to go back.",
+      "log": "«The circuit neither sees nor speaks: it is up to you to tell it where to go, block by block.»",
+      "objective": "Light the 8 beacons of the circuit: the 4 corners of the ring and the 4 outer terminals.",
+      "concept": {
+        "title": "Planning the route",
+        "badge": "05 · Sequenza",
+        "body": "Without loops or sensors, every step has to be written out. The trick is choosing the order: start from the top terminal, light the corner and slip into the first terminal, come back and turn. The corners light as you pass; the outer terminals need a two-step detour. Counting on the map first saves blocks.",
+        "snippet": "# A stretch of the tour: from the top terminal to the corner, then forward,\n# forward, forward, turn around, light the terminal and come back.\nlight()\nforward()\nturn_left()\nlight()\nforward()"
+      }
+    },
+    {
+      "id": "s25-scarabeo-di-luce",
+      "name": "The light beetle",
+      "chapter": "Sequence",
+      "summary": "A body of five tiles, two legs on each side of different lengths: a light beetle with central symmetry. Without loops, the perfect route visits every tip and every joint without a single wasted step.",
+      "log": "«The beetle is symmetrical, but the probe is not: pick the wrong side to start from and you will cross the body twice.»",
+      "objective": "Light the 6 beacons of the beetle: the four tips and the two joints on the body.",
+      "concept": {
+        "title": "Symmetrical routes",
+        "badge": "06 · Sequenza",
+        "body": "The beetle looks the same after a half turn, but the starting point breaks the symmetry: the shortest route leaves a far branch for last and comes back through the others. The joints on the body are beacons too: light them as you pass, without stopping twice. Try the order of the four legs on the map before writing the blocks.",
+        "snippet": "# From the right joint you go out, light the tip and come back;\n# then you cross the body and look for the next leg.\nlight()\nforward()\nforward()\nturn_right()\nlight()\nturn_right()\nturn_right()\nforward()\nforward()"
+      }
+    },
+    {
+      "id": "s03-pioggia-di-meteore",
+      "name": "Meteor shower",
+      "chapter": "Loops",
+      "summary": "The beacons are evenly spaced: a loop saves you from repeating the same blocks.",
+      "log": "«Don’t count the rocks. Find the rhythm they pass with.»",
+      "objective": "Light the 2 beacons by repeating the same pattern.",
+      "concept": {
+        "title": "Repeating with for",
+        "badge": "07 · Cicli",
+        "body": "for _ in range(n): repeats the blocks in its body n times. Everything indented inside the “Repeat” block is part of the loop.",
+        "snippet": "for _ in range(2):\n    forward()\n    light()\n    forward()"
+      }
+    },
+    {
+      "id": "s15-vento-solare",
+      "name": "Solar wind",
+      "chapter": "Loops",
+      "summary": "The beacons are always at the same distance. Put more actions inside the loop and repeat the pattern three times.",
+      "log": "«The wind changes. The gesture you repeat must stay.»",
+      "objective": "Light the 3 beacons with a single loop.",
+      "concept": {
+        "title": "Repeating several actions",
+        "badge": "08 · Cicli",
+        "body": "The loop body can hold several blocks: here “Forward, Light, Forward” repeats three times. Everything inside the “Repeat” block runs on every round.",
+        "snippet": "for _ in range(3):\n    forward()\n    light()\n    forward()"
+      }
+    },
+    {
+      "id": "s04-anello-di-luce",
+      "name": "Ring of light",
+      "chapter": "Loops",
+      "summary": "Four beacons at the corners of a square platform: find the gesture that repeats on every side.",
+      "log": "«One lap is not enough: four sides, the same care.»",
+      "objective": "Light all 4 beacons of the ring.",
+      "concept": {
+        "title": "One loop per side",
+        "badge": "09 · Cicli",
+        "body": "If the same group of instructions repeats, wrap it in a loop. Here every round lights a beacon, moves forward and turns right.",
+        "snippet": "for _ in range(4):\n    light()\n    forward()\n    turn_right()"
+      }
+    },
+    {
+      "id": "s16-doppia-orbita",
+      "name": "Double orbit",
+      "chapter": "Loops",
+      "summary": "Two routes one after the other, with the same rhythm. One loop for the first, a turn, one loop for the second.",
+      "log": "«The first orbit is discovered. The second is chosen.»",
+      "objective": "Light the 6 beacons along the two routes.",
+      "concept": {
+        "title": "Two loops in a row",
+        "badge": "10 · Cicli",
+        "body": "A program can hold several loops one after another. The first repeats the gesture along the first route; then the probe turns and the second loop repeats the gesture along the second.",
+        "snippet": "for _ in range(3):\n    forward()\n    light()\nturn_right()\nfor _ in range(3):\n    forward()\n    light()"
+      }
+    },
+    {
+      "id": "s26-rosa-dei-quattro-venti",
+      "name": "The rose of the four winds",
+      "chapter": "Loops",
+      "summary": "A rose of twenty-four tiles with twelve beacons at regular intervals. The pattern is always the same: a step, a turn, a step, a counter-turn, a beacon. Only the wind changes: after three petals you turn ninety degrees.",
+      "log": "«Look at the centre and count the winds: if the pattern comes back the same, there is no need to write it twelve times.»",
+      "objective": "Light the 12 beacons of the rose by walking its edge.",
+      "concept": {
+        "title": "Rotational symmetry",
+        "badge": "11 · Cicli",
+        "body": "The rose is made of four identical sections, rotated by 90 degrees. The inner pattern repeats three times (repeat 3): forward, right, forward, left, light. The outer loop (repeat 4) repeats the whole pattern and turns right, so the probe changes wind without changing program. Two nested loops instead of sixty blocks.",
+        "snippet": "for _ in range(4):\n    for _ in range(3):\n        forward()\n        turn_right()\n        forward()\n        turn_left()\n        light()\n    turn_right()"
+      }
+    },
+    {
+      "id": "s27-ingranaggio-a-due-tempi",
+      "name": "The two-stroke gear",
+      "chapter": "Loops",
+      "summary": "Four equal arms, two beacons per arm: one halfway, one at the tip. The way out lights up in small bursts of two steps; the way back is a single run to the centre.",
+      "log": "«A gear is in no hurry: two teeth, a beacon, two teeth, a beacon. Then back and start again from the next arm.»",
+      "objective": "Light the 8 beacons of the four arms and return to the centre after each arm.",
+      "concept": {
+        "title": "Two strokes, two loops",
+        "badge": "12 · Cicli",
+        "body": "The outer loop repeats the four arms. Inside, two different loops do the two strokes: repeat 2 [forward, forward, light] walks and lights the way out in steps of two; repeat 4 [forward] brings the probe back to the centre in one go. Then it turns and starts again. The same gesture, with two different counts.",
+        "snippet": "for _ in range(4):\n    for _ in range(2):\n        forward()\n        forward()\n        light()\n    turn_right()\n    turn_right()\n    for _ in range(4):\n        forward()\n    turn_left()"
+      }
+    },
+    {
+      "id": "s05-fari-a-sorpresa",
+      "name": "Surprise beacons",
+      "chapter": "Sensors",
+      "summary": "You don’t know where the beacons are? The probe can ask itself with the on_beacon() sensor.",
+      "log": "«Don’t ask yourselves where the beacons are. Ask the probe to look.»",
+      "objective": "Light the 2 beacons along the corridor, checking every tile.",
+      "concept": {
+        "title": "Deciding with if",
+        "badge": "13 · Sensori",
+        "body": "on_beacon() is a sensor: it is true if there is an unlit beacon under the probe. The “If” block runs its body only when the condition is true.",
+        "snippet": "if on_beacon():\n    light()"
+      }
+    },
+    {
+      "id": "s06-bordo-instabile",
+      "name": "Shaky edge",
+      "chapter": "Sensors",
+      "summary": "The platform ends all of a sudden. Instead of counting steps, ask ahead_clear() whether you can move forward.",
+      "log": "«The edge cannot be seen. It must be asked.»",
+      "objective": "Light the 3 beacons and stop on the last tile without falling.",
+      "concept": {
+        "title": "Repeating while…",
+        "badge": "14 · Sensori",
+        "body": "while condition: repeats the body while the condition stays true. ahead_clear() is true if the tile ahead of the probe exists. As soon as it becomes false, the loop stops.",
+        "snippet": "while ahead_clear():\n    forward()"
+      }
+    },
+    {
+      "id": "s07-fermati-al-faro",
+      "name": "Stop at the beacon",
+      "chapter": "Sensors",
+      "summary": "The track goes on past the beacons. while not on_beacon() moves only until there is a beacon to light under the probe.",
+      "log": "«Stopping at the right moment is part of the movement.»",
+      "objective": "Light the 2 beacons before the edge, one per segment.",
+      "concept": {
+        "title": "The loop stops at the beacon",
+        "badge": "15 · Sensori",
+        "body": "not reverses a condition: not on_beacon() is true when there is NO unlit beacon under the probe. while not on_beacon(): forward() stops exactly on the first beacon.",
+        "snippet": "while not on_beacon():\n    forward()\nlight()"
+      }
+    },
+    {
+      "id": "s17-faro-cieco",
+      "name": "Blind beacon",
+      "chapter": "Sensors",
+      "summary": "The track turns where the platform ends. Use the sensor the negative way to understand when to turn.",
+      "log": "«If the light is not there, change the question.»",
+      "objective": "Light the 3 beacons and reach the end of the second stretch.",
+      "concept": {
+        "title": "Negated conditions",
+        "badge": "16 · Sensori",
+        "body": "not reverses a condition: not ahead_clear() is true when the edge is ahead. The “If” block with the “ahead blocked” condition makes the probe turn only when it can no longer go forward.",
+        "snippet": "if not ahead_clear():\n    turn_right()"
+      }
+    },
+    {
+      "id": "s28-faro-memoria",
+      "name": "The memory beacon",
+      "chapter": "Sensors and decisions",
+      "summary": "Two square rings touch at a single crossing, where an unlit beacon glows. On the first pass the probe must walk the left ring; on the second, when the beacon is lit, the right one. The beacon itself remembers which lap has already been done.",
+      "log": "«At the crossing you don’t need a memory bigger than a beacon: lit or unlit, it says it all.»",
+      "objective": "Light the 7 beacons of the two rings, passing the crossing twice: first one ring, then the other.",
+      "concept": {
+        "title": "A beacon as memory",
+        "badge": "17 · Sensori",
+        "body": "on_beacon() is true only if there is an unlit beacon under the probe. At the crossing, if on_beacon() runs the first branch; when the beacon is lit, if not on_beacon() runs the second. The two If blocks in a row do the job of an If/Else: the beacon remembers that the first lap is already done and the probe can change its way. The last corner of the first ring is the crossing itself: that is where the beacon is lit.",
+        "snippet": "if on_beacon():\n    # first lap: left ring\n    for _ in range(4):\n        for _ in range(3):\n            forward()\n        light()\n        turn_left()\nif not on_beacon():\n    # second lap: right ring\n    turn_right()\n    turn_right()\n    ..."
+      }
+    },
+    {
+      "id": "s29-pettine-del-dragone",
+      "name": "The dragon’s comb",
+      "chapter": "Sensors and decisions",
+      "summary": "A straight spine with four teeth of different heights, two beacons per tooth: one at the root, one at the tip. The probe cannot count steps, but it knows when the way ahead is clear: up, light, down, and off again.",
+      "log": "«The dragon is in no hurry: it climbs every tooth, lights it and returns to the spine. Learn to do the same.»",
+      "objective": "Light the 8 beacons of the comb: the root and the tip of each of the 4 teeth.",
+      "concept": {
+        "title": "Sensors inside a loop",
+        "badge": "18 · Sensori",
+        "body": "The outer loop moves along the spine while there is room. On every beacon of the spine, if on_beacon() decides to climb its tooth: an inner loop climbs to the tip with while ahead_clear(), lights, turns back and the probe resumes its walk. The teeth have different heights: that is why you need While, not a fixed number of steps.",
+        "snippet": "while ahead_clear():\n    if on_beacon():\n        light()\n        turn_left()\n        while ahead_clear():\n            forward()\n        light()\n        turn_right()\n        turn_right()\n        while ahead_clear():\n            forward()\n        turn_left()\n    forward()"
+      }
+    },
+    {
+      "id": "s08-modulo-orbitale",
+      "name": "Orbital module",
+      "chapter": "Procedures",
+      "summary": "Same gesture, four times. Instead of copying it, close it in a procedure and call it.",
+      "log": "«A procedure is a gesture you no longer have to remember.»",
+      "objective": "Light the 4 beacons of the ring using a step() procedure.",
+      "concept": {
+        "title": "Reusable procedures",
+        "badge": "19 · Procedure",
+        "body": "def step(): gives a name to a group of blocks. The body does not run immediately: it starts only when you write step(). A procedure can be called as many times as you like.",
+        "snippet": "def step():\n    light()\n    forward()\n    turn_right()\n\nstep()"
+      }
+    },
+    {
+      "id": "s09-rastrello-orbitale",
+      "name": "Orbital rake",
+      "chapter": "Procedures",
+      "summary": "One module to walk and clean two corridors that turn. Put the sensor inside the procedure.",
+      "log": "«Do not be afraid to call the same idea twice.»",
+      "objective": "Light the 3 beacons by walking both corridors all the way.",
+      "concept": {
+        "title": "Procedures + sensors",
+        "badge": "20 · Procedure",
+        "body": "Inside a procedure you can use loops and sensors. while ahead_clear(): forward() takes the probe to the edge; if on_beacon(): light() lights only where needed. Call the procedure twice, with a turn in between.",
+        "snippet": "def rake():\n    while ahead_clear():\n        forward()\n        if on_beacon():\n            light()"
+      }
+    },
+    {
+      "id": "s10-giostra-di-luce",
+      "name": "Carousel of light",
+      "chapter": "Procedures",
+      "summary": "A module walks along the perimeter and a loop tells it when to turn. Combine procedure and for.",
+      "log": "«Those who can repeat can begin to create.»",
+      "objective": "Light all 8 beacons of the perimeter.",
+      "concept": {
+        "title": "Procedures inside loops",
+        "badge": "21 · Procedure",
+        "body": "A procedure can be called inside a loop. def step(): forward + light becomes the brick; for _ in range(4): repeats it twice per side and then turns.",
+        "snippet": "for _ in range(4):\n    step()\n    step()\n    turn_right()"
+      }
+    },
+    {
+      "id": "s18-chiamata-di-ritorno",
+      "name": "Callback",
+      "chapter": "Procedures",
+      "summary": "The procedure decides whether to light, the loop decides when to call it. Put the decision inside and the repetition outside.",
+      "log": "«Now you decide when to call me. I answer.»",
+      "objective": "Light the 3 beacons along the corridor with a procedure called inside a loop.",
+      "concept": {
+        "title": "Calling inside a loop",
+        "badge": "22 · Procedure",
+        "body": "A procedure can be called inside a loop. Here step() checks the sensor and moves forward; the “While” loop calls it while there is room. The decision is inside the procedure, the repetition outside.",
+        "snippet": "while ahead_clear():\n    step()"
+      }
+    },
+    {
+      "id": "s30-eco-della-procedura",
+      "name": "The echo of the procedure",
+      "chapter": "Procedures",
+      "summary": "An L-shaped corridor with twelve beacons and an empty corner. The procedure must walk the horizontal arm, stop at the corner and then, as the recursive calls return one after another, go down the column. The instructions after the call are the echo.",
+      "log": "«A procedure that calls itself never comes back empty-handed: it leaves an echo behind, and I followed it all the way.»",
+      "objective": "Light the 12 beacons of the L-shaped corridor with a recursive procedure; the corner stays unlit.",
+      "concept": {
+        "title": "The echo of the call",
+        "badge": "23 · Procedure",
+        "body": "After call, the procedure is not finished: the instructions that follow run when the call returns. Here every call lights a beacon and moves forward; at the corner the sensor says there are no more beacons and the stack of calls starts to unwind. Every level, on return, turns, moves forward and lights a beacon of the column: recursion leaves an echo behind and completes the L.",
+        "snippet": "def step():\n    if on_beacon():\n        light()\n        forward()\n        step()\n        turn_right()\n        forward()\n        light()\n        turn_left()\n\nstep()"
+      }
+    },
+    {
+      "id": "s31-greca-di-ettore",
+      "name": "Ettore’s Greek key",
+      "chapter": "Procedures",
+      "summary": "A rectangular frame with fourteen teeth of light: four on the top side, three on the right, four on the bottom, three on the left. A procedure makes one tooth and moves forward by one tile; the outer loop goes around the frame alternating sides of four and sides of three.",
+      "log": "«A Greek key is just a step repeated with measure: four teeth this way, three that way. The procedure does not count, the loop does.»",
+      "objective": "Light the 14 beacons of the key by walking the frame and its teeth.",
+      "concept": {
+        "title": "One procedure, four sides",
+        "badge": "24 · Procedure",
+        "body": "step() makes a single tooth: turn left, go out, light, come back and move forward one tile along the frame. The sides are not all the same length: four teeth at the top and bottom, three at the right and left. That is why the outer loop repeats twice and alternates repeat 4 and repeat 3. The same procedure, called fourteen times, draws the whole Greek key.",
+        "snippet": "def step():\n    turn_left()\n    forward()\n    light()\n    turn_right()\n    turn_right()\n    forward()\n    turn_left()\n    forward()\n\nfor _ in range(2):\n    for _ in range(4):\n        step()\n    turn_right()\n    for _ in range(3):\n        step()\n    turn_right()"
+      }
+    },
+    {
+      "id": "s11-spirale",
+      "name": "Spiral",
+      "chapter": "Transfer challenges",
+      "summary": "The platform is a spiral: the edge changes direction on every lap. One pattern, repeated carefully.",
+      "log": "«The descent is not a straight line. It is a question that turns all the way to the centre.»",
+      "objective": "Light the 4 beacons of the spiral.",
+      "concept": {
+        "title": "Nested loops",
+        "badge": "25 · Sfide",
+        "body": "A loop can hold another one. while ahead_clear(): forward() walks to the edge; for _ in range(4): repeats the block four times, turning right each time. Light only when you stop.",
+        "snippet": "for _ in range(4):\n    while ahead_clear():\n        forward()\n    light()\n    turn_right()"
+      }
+    },
+    {
+      "id": "s19-soglia",
+      "name": "Threshold",
+      "chapter": "Transfer challenges",
+      "summary": "Three corridors joined by two turns. A single procedure, called more than once, is enough to cross them all.",
+      "log": "«Last mile: every step is a choice, every mistake a rock.»",
+      "objective": "Light all 7 beacons along the three stretches.",
+      "concept": {
+        "title": "One procedure for every stretch",
+        "badge": "26 · Sfide",
+        "body": "The same procedure can walk different stretches: it stops at the edge, lights what it finds and does not need to know where it is. Call it after every turn.",
+        "snippet": "step()\nturn_right()\nstep()"
+      }
+    },
+    {
+      "id": "s20-alba-su-marte",
+      "name": "Sunrise on Mars",
+      "chapter": "Transfer challenges",
+      "summary": "A serpentine of six tiles and five beacons. Two nested loops and a sensor to light only where needed.",
+      "log": "«First light. It is not mine: it belongs to those who guided me here.»",
+      "objective": "Light the 5 beacons by walking the serpentine.",
+      "concept": {
+        "title": "A serpentine of light",
+        "badge": "27 · Sfide",
+        "body": "Two nested loops draw a serpentine: the inner loop lights the beacons along one side, the outer one switches side. The sensor decides whether to light at every step.",
+        "snippet": "for _ in range(2):\n    for _ in range(2):\n        forward()\n        if on_beacon():\n            light()"
+      }
+    },
+    {
+      "id": "s21-doppia-scalinata",
+      "name": "The double staircase",
+      "chapter": "Transfer challenges",
+      "summary": "Two mirror staircases, one going down and the other going up. The pattern that goes down turning right cannot be copied: on the way up, the turns flip.",
+      "log": "«Every staircase teaches you to go down. Its twin teaches you to look back at every step.»",
+      "objective": "Light the 6 beacons of the two staircases.",
+      "concept": {
+        "title": "Mirror pattern",
+        "badge": "28 · Sfide",
+        "body": "A pattern is not learned by heart: it is transferred. The first staircase goes down turning right and straightens to the left; the second, its mirror, goes up turning left and straightens to the right. The same loop, with the turn directions reversed.",
+        "snippet": "for _ in range(3):\n    forward()\n    turn_right()\n    forward()\n    turn_left()\n    light()\n# then the same steps, with the turns reversed"
+      }
+    },
+    {
+      "id": "s22-spirale-di-ettore",
+      "name": "Ettore’s spiral",
+      "chapter": "Transfer challenges",
+      "summary": "The professor’s spiral: nine corridors that narrow towards the centre, nine turns. One corridor is crossed with a single loop, but first count the turns on the map.",
+      "log": "«I traced the spiral behind the beacon: nine turns, and no way in between.»",
+      "objective": "Light the 9 beacons hidden in the turns of the spiral.",
+      "concept": {
+        "title": "Counting the turns",
+        "badge": "29 · Sfide",
+        "body": "while ahead_clear(): forward() crosses a whole corridor and stops by itself at the edge. Every time the probe stops on a turn: turn right and light. How many times? The turns on the map are nine.",
+        "snippet": "for _ in range(9):\n    while ahead_clear():\n        forward()\n    turn_right()\n    light()"
+      }
+    },
+    {
+      "id": "s23-serpentone",
+      "name": "The big serpent",
+      "chapter": "Transfer challenges",
+      "summary": "Four platform lanes to mow back and forth, one beacon per tile. East you turn right, west you turn left: a procedure for the lane and a single outer loop are enough.",
+      "log": "«The big serpent forgives nothing: whoever does not split the problem into a procedure sooner or later gets lost among the lanes.»",
+      "objective": "Light all 23 beacons of the big serpent without ever falling.",
+      "concept": {
+        "title": "Mowing serpentine",
+        "badge": "30 · Sfide",
+        "body": "The step() procedure walks a lane lighting every beacon as long as there is an unlit one under the probe: while on_beacon() with light() and a single step only if ahead_clear(). It stops by itself on the last tile. Outside, repeat 2 alternates a lane towards the east and one towards the west, turning right in the east and left in the west. The last descent ends on a landing tile without a beacon.",
+        "snippet": "def step():\n    while on_beacon():\n        light()\n        if ahead_clear():\n            forward()\n\n# in the main program:\nrepeat 2:\n    step()\n    turn_right()\n    forward()\n    turn_right()\n    step()\n    turn_left()\n    forward()\n    turn_left()"
+      }
+    },
+    {
+      "id": "s32-orologio-a-tre-anelli",
+      "name": "The three-ring clock",
+      "chapter": "Transfer challenges",
+      "summary": "Three concentric square rings, linked by a bridge at three o’clock. Twelve beacons, four per ring, mark the cardinal points. The same procedure walks a ring, lights its beacons, crosses the bridge and calls itself for the next ring: when there is no more platform ahead, the recursion ends.",
+      "log": "«A clock does nothing but repeat the same lap at a different radius. Teach the probe to walk one ring, and it will do the others by itself.»",
+      "objective": "Light the 12 beacons of the three rings, from the inside out, with a recursive procedure.",
+      "concept": {
+        "title": "Sensor-driven recursion",
+        "badge": "31 · Sfide",
+        "body": "step() walks a whole ring: four sides with While ahead is clear, lights with if on_beacon(), then back to the starting point walking along the east side until it finds the beacon that is still unlit. Once that beacon is lit, it looks ahead: if the bridge is there, it crosses it and calls step() for the next ring. When there is nothing ahead any more, the recursion stops by itself.",
+        "snippet": "def step():\n    turn_left()\n    for _ in range(4):\n        while ahead_clear():\n            forward()\n            if on_beacon():\n                light()\n        turn_left()\n    while not on_beacon():\n        forward()\n    light()\n    turn_right()\n    if ahead_clear():\n        forward()\n        forward()\n        step()\n\nforward()\nstep()"
+      }
+    },
+    {
+      "id": "s33-ricamo-di-l07",
+      "name": "L-07’s embroidery",
+      "chapter": "Transfer challenges",
+      "summary": "A square ring with eight petals of light, four long and four short, arranged symmetrically. Each petal carries two beacons: one at the base, one at the tip. The procedure embroiders one at a time; two nested loops go all the way round.",
+      "log": "«L-07 always embroiders the same stitch, yet never the same way twice: the platform decides how long the thread is.»",
+      "objective": "Light the 16 beacons of the embroidery: base and tip of all 8 petals.",
+      "concept": {
+        "title": "One petal, eight times",
+        "badge": "32 · Sfide",
+        "body": "step() embroiders a single petal: turns outward, goes out while there is platform lighting the beacons it meets, comes back the same way and puts the probe back on its course. The nested loop repeat 4 / repeat 2 calls it eight times, two per side, and turns at the corners. The petals are long and short: While ahead is clear walks them all without counting.",
+        "snippet": "def step():\n    turn_left()\n    while ahead_clear():\n        forward()\n        if on_beacon():\n            light()\n    turn_right()\n    turn_right()\n    while ahead_clear():\n        forward()\n        if on_beacon():\n            light()\n    turn_left()\n\nfor _ in range(4):\n    for _ in range(2):\n        step()\n        forward()\n    turn_right()\n    forward()"
+      }
+    },
+    {
+      "id": "s12-anello-finale",
+      "name": "Final ring",
+      "chapter": "Final mission",
+      "summary": "The final test: a ring, five beacons and no hint where they are. An outer loop, an inner loop and the sensor.",
+      "log": "«I lit the last beacon. The light is now a circle: it has no beginning, so it does not end.»",
+      "objective": "Light the 5 beacons of the ring by walking all the way round.",
+      "concept": {
+        "title": "Combining the tools",
+        "badge": "33 · Missione finale",
+        "body": "Nested loops describe a route: the outer loop goes round the ring, the inner one takes the two steps of each side. The sensor decides whether to light.",
+        "snippet": "for _ in range(4):\n    for _ in range(2):\n        forward()\n        if on_beacon():\n            light()\n    turn_right()"
+      }
+    }
+  ]
+}

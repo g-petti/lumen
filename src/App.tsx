@@ -9,8 +9,8 @@ import { Resizer } from './components/Resizer';
 import { Stage } from './components/Stage';
 import { TopBar } from './components/TopBar';
 import { clearDraft } from './game/draft';
-import { getLevel } from './game/levels';
-import { DEFAULT_SETTINGS, useGame } from './game/store';
+import { getLevel, localizeLevel } from './game/levels';
+import { DEFAULT_SETTINGS, useGame, useI18n } from './game/store';
 import { IconAlert, IconX } from './components/Icons';
 
 /** Width of the draggable handle column. Must match the CSS grid track. */
@@ -30,6 +30,7 @@ function Toast() {
   const toast = useGame((state) => state.toast);
   const clearToast = useGame((state) => state.clearToast);
   const undoDelete = useGame((state) => state.undoDelete);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!toast) return;
@@ -51,7 +52,7 @@ function Toast() {
             clearToast(toast.id);
           }}
         >
-          Annulla
+          {t('common.undo')}
         </button>
       )}
     </div>
@@ -65,6 +66,7 @@ export default function App({ bootErrors = [] }: { bootErrors?: string[] }) {
   const playback = useGame((state) => state.playback);
   const frameIndex = useGame((state) => state.frameIndex);
   const frames = useGame((state) => state.frames);
+  const { lang, t } = useI18n();
 
   const workspaceRef = useRef<HTMLElement | null>(null);
   const [workspaceW, setWorkspaceW] = useState(0);
@@ -220,11 +222,11 @@ export default function App({ bootErrors = [] }: { bootErrors?: string[] }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // ---- Document title follows the current sector ----
+  // ---- Document title follows the current sector and language ----
   useEffect(() => {
-    const level = getLevel(levelIndex);
+    const level = localizeLevel(getLevel(levelIndex), lang);
     document.title = `${level.name} · LUMEN`;
-  }, [levelIndex]);
+  }, [levelIndex, lang]);
 
   const style = {
     '--left-w': `${left}px`,
@@ -244,7 +246,7 @@ export default function App({ bootErrors = [] }: { bootErrors?: string[] }) {
           value={left}
           min={LEFT_MIN}
           max={maxLeft}
-          label="Ridimensiona il pannello Blocchi"
+          label={t('resizer.blocks')}
           onDrag={(clientX) => handleResizeDrag('left', clientX)}
           onChange={(width) => handleResizeChange('left', width)}
           onReset={() => handleResizeReset('left')}
@@ -258,7 +260,7 @@ export default function App({ bootErrors = [] }: { bootErrors?: string[] }) {
           value={right}
           min={RIGHT_MIN}
           max={maxRight}
-          label="Ridimensiona il pannello Python"
+          label={t('resizer.python')}
           onDrag={(clientX) => handleResizeDrag('right', clientX)}
           onChange={(width) => handleResizeChange('right', width)}
           onReset={() => handleResizeReset('right')}
@@ -275,8 +277,8 @@ export default function App({ bootErrors = [] }: { bootErrors?: string[] }) {
         <div className="boot-alert" role="alert">
           <IconAlert size={15} />
           <span title={notice.join('\n')}>
-            <b>Livelli:</b> {notice[0]}
-            {notice.length > 1 ? ` (+${notice.length - 1} errori in console)` : ''}
+            <b>{t('app.levelsLabel')}</b> {notice[0]}
+            {notice.length > 1 ? t('app.moreErrors', { n: notice.length - 1 }) : ''}
           </span>
           <button
             type="button"
@@ -290,15 +292,15 @@ export default function App({ bootErrors = [] }: { bootErrors?: string[] }) {
               }
               window.location.reload();
             }}
-            title="Cancella bozza e progressi locali e ricarica i livelli originali"
+            title={t('app.restartTitle')}
           >
-            Ricomincia
+            {t('app.restart')}
           </button>
           <button
             type="button"
             onClick={() => setNotice([])}
-            aria-label="Chiudi l’avviso sui livelli"
-            title="Chiudi"
+            aria-label={t('app.bootClose')}
+            title={t('common.close')}
           >
             <IconX size={14} />
           </button>

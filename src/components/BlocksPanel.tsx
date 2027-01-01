@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { countBlocks, TOOL_COLOR, TOOL_LABEL, TOOL_TITLE } from '../game/blocks';
+import { countBlocks, TOOL_COLOR, toolLabel, toolTitle } from '../game/blocks';
 import { litCount } from '../game/engine';
-import { getLevel, sectorLabel } from '../game/levels';
-import { EMPTY_PROGRAM, useGame } from '../game/store';
+import { getLevel, localizeLevel, sectorLabel } from '../game/levels';
+import { EMPTY_PROGRAM, useGame, useI18n } from '../game/store';
 import { BlockDragProvider, dragSourceForTool, useBlockDrag } from './BlockDrag';
 import { DifficultyDots } from './Difficulty';
 import { ProgramEditor } from './ProgramEditor';
@@ -54,11 +54,12 @@ function BlocksPanelContent() {
   const addBlock = useGame((state) => state.addBlock);
   const clearProgram = useGame((state) => state.clearProgram);
   const { drag, startDrag, consumeClick } = useBlockDrag();
+  const { lang, t } = useI18n();
 
   const draggingBlock = Boolean(drag?.active && drag.source.type === 'block');
   const overTrash = Boolean(draggingBlock && drag?.overTrash);
 
-  const level = getLevel(levelIndex);
+  const level = localizeLevel(getLevel(levelIndex), lang);
   const program = programs[level.id] ?? EMPTY_PROGRAM;
   const blocks = countBlocks(program);
   const beaconsTotal = level.beacons.length;
@@ -96,9 +97,9 @@ function BlocksPanelContent() {
   };
 
   return (
-    <aside className="panel blocks-panel" aria-label="Pannello dei blocchi">
+    <aside className="panel blocks-panel" aria-label={t('blocks.panelAria')}>
       <div className="panel-head">
-        <h2 className="panel-title">Blocchi</h2>
+        <h2 className="panel-title">{t('blocks.title')}</h2>
         <div className="head-tools">
           {blocks > 0 && (
             <button
@@ -119,32 +120,32 @@ function BlocksPanelContent() {
               }}
               aria-label={
                 overTrash
-                  ? 'Rilascia per eliminare il blocco'
+                  ? t('blocks.deleteOverAria')
                   : draggingBlock
-                    ? 'Cestino: rilascia qui un blocco per eliminarlo'
+                    ? t('blocks.trashArmedAria')
                     : confirmClear
-                      ? 'Conferma: svuota il programma'
-                      : 'Svuota il programma'
+                      ? t('blocks.confirmClearAria')
+                      : t('blocks.clearAria')
               }
               title={
                 overTrash
-                  ? 'Rilascia per eliminare'
+                  ? t('blocks.deleteOverTitle')
                   : draggingBlock
-                    ? 'Rilascia qui il blocco per eliminarlo'
+                    ? t('blocks.trashArmedTitle')
                     : confirmClear
-                      ? 'Clicca di nuovo per svuotare'
-                      : 'Svuota il programma (oppure trascina qui un blocco per eliminarlo)'
+                      ? t('blocks.confirmClearTitle')
+                      : t('blocks.clearTitle')
               }
             >
               {confirmClear && !draggingBlock ? <IconCheck size={16} /> : <IconTrash size={15} />}
               <span className="clear-label" aria-hidden="true">
-                Rilascia per eliminare
+                {t('blocks.dropLabel')}
               </span>
             </button>
           )}
           <div
             className={`counter${blocks > 0 && blocks <= level.par ? ' is-par' : ''}`}
-            title={`Blocchi usati: ${blocks}. 3 stelle con al massimo ${level.par} blocchi.`}
+            title={t('blocks.counterTitle', { blocks, par: level.par })}
           >
             <b>{blocks}</b>/{level.par}
           </div>
@@ -155,7 +156,7 @@ function BlocksPanelContent() {
         <ProgramEditor />
       </div>
 
-      <section className="palette" aria-label="Blocchi disponibili">
+      <section className="palette" aria-label={t('blocks.paletteAria')}>
         <div className="palette-grid">
           {level.tools.map((tool) => {
             const defLocked = tool === 'def' && hasDef;
@@ -168,7 +169,7 @@ function BlocksPanelContent() {
                 onPointerDown={(event) => {
                   if (defLocked) return;
                   if (event.pointerType === 'mouse' && event.button !== 0) return;
-                  startDrag(event.nativeEvent, dragSourceForTool(tool));
+                  startDrag(event.nativeEvent, dragSourceForTool(tool, lang));
                 }}
                 onClick={() => {
                   if (consumeClick()) return;
@@ -176,15 +177,15 @@ function BlocksPanelContent() {
                 }}
                 title={
                   defLocked
-                    ? 'Hai già una Procedura in questo settore'
-                    : `${TOOL_TITLE[tool]} — trascina nel programma o tocca per aggiungere`
+                    ? t('blocks.defLocked')
+                    : t('blocks.toolTitle', { title: toolTitle(tool, lang) })
                 }
-                aria-label={`Aggiungi blocco: ${TOOL_LABEL[tool]}`}
+                aria-label={t('blocks.toolAria', { label: toolLabel(tool, lang) })}
               >
                 <span className="chip-ico" aria-hidden="true">
                   <ToolGlyph kind={tool} size={14} />
                 </span>
-                <span className="chip-label">{TOOL_LABEL[tool]}</span>
+                <span className="chip-label">{toolLabel(tool, lang)}</span>
                 <span className="chip-plus" aria-hidden="true">
                   +
                 </span>
@@ -199,13 +200,13 @@ function BlocksPanelContent() {
           key={`${level.id}-objective`}
           className="objective-fold"
           defaultOpen
-          ariaLabel="Obiettivo del settore"
+          ariaLabel={t('blocks.objectiveAria')}
           summary={
             <>
               <span className="fold-ico" aria-hidden="true">
                 <IconTarget size={15} />
               </span>
-              <span className="fold-title">{sectorLabel(level)}</span>
+              <span className="fold-title">{sectorLabel(level, lang)}</span>
               <span className="fold-progress">
                 <span className="bar" aria-hidden="true">
                   <span style={{ width: `${percent}%` }} />
@@ -220,15 +221,16 @@ function BlocksPanelContent() {
           <p className="fold-text">{level.objective}</p>
           <div className="obj-meta">
             <DifficultyDots level={level} withLabel />
-            <span title="Blocchi massimi per 3 stelle">
+            <span title={t('blocks.par3Title')}>
               <IconStar size={11} /> ≤ {level.par}
             </span>
-            <span title="Blocchi massimi per 2 stelle">
+            <span title={t('blocks.par2Title')}>
               <IconStar size={11} /> ≤ {level.par2}
             </span>
             {record?.completed && (
-              <span className="obj-record" title="Miglior risultato in questo settore">
-                Record {record.stars}★{record.bestBlocks != null ? ` · ${record.bestBlocks}` : ''}
+              <span className="obj-record" title={t('blocks.recordTitle')}>
+                {t('blocks.record', { stars: record.stars })}
+                {record.bestBlocks != null ? ` · ${record.bestBlocks}` : ''}
               </span>
             )}
           </div>
@@ -237,7 +239,7 @@ function BlocksPanelContent() {
         <Fold
           key={`${level.id}-concept`}
           className="concept-fold"
-          ariaLabel="Concetto chiave"
+          ariaLabel={t('blocks.conceptAria')}
           summary={
             <>
               <span className="fold-ico" aria-hidden="true">
@@ -249,7 +251,7 @@ function BlocksPanelContent() {
         >
           <p className="fold-text">{level.concept.body}</p>
           {level.concept.snippet && (
-            <pre className="concept-snippet" aria-label="Esempio di codice Python">
+            <pre className="concept-snippet" aria-label={t('blocks.snippetAria')}>
               <code>{level.concept.snippet}</code>
             </pre>
           )}

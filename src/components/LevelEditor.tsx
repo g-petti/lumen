@@ -2,26 +2,27 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode 
 import {
   COND_IDS,
   TOOL_IDS,
-  TOOL_LABEL,
   conditionDotLabel,
   countBlocks,
+  toolLabel,
   tree,
 } from '../game/blocks';
 import { clearDraft, draftExists, exportLevelsJson, saveDraft } from '../game/draft';
-import { simulate, starsFor, type Simulation } from '../game/engine';
+import { dirLabel, simulate, starsFor, type Simulation } from '../game/engine';
 import {
   DIFFICULTY_IDS,
-  DIFFICULTY_LABEL,
   WORLD_IDS,
   applyLevelsData,
   defaultDifficultyFor,
+  difficultyLabel,
   getLevelsData,
   resetToBuiltinLevels,
   sectorLabel,
   serializeLevelsData,
   validateLevelsData,
 } from '../game/levels';
-import { useGame } from '../game/store';
+import type { DictKey } from '../game/i18n';
+import { useGame, useI18n } from '../game/store';
 import type { CondId, Dir, Level, LevelsData, ToolId, WorldId, WorldInfo } from '../game/types';
 import {
   IconArrowDown,
@@ -55,12 +56,7 @@ interface PreviewState {
   stars: number;
 }
 
-const DIR_OPTIONS: { value: Dir; label: string }[] = [
-  { value: 'E', label: 'Est' },
-  { value: 'N', label: 'Nord' },
-  { value: 'W', label: 'Ovest' },
-  { value: 'S', label: 'Sud' },
-];
+const DIR_OPTIONS: Dir[] = ['E', 'N', 'W', 'S'];
 
 /** Remember whether the teacher chose to hide the editor guide. */
 const EDITOR_GUIDE_KEY = 'lumen-editor-guide-v1';
@@ -82,27 +78,27 @@ function rememberEditorGuide(hidden: boolean): void {
   }
 }
 
-const GRID_MODES: { id: GridMode; label: string; hint: string }[] = [
-  { id: 'tile', label: 'Piattaforma', hint: 'Clicca una cella per attivare o spegnere la piattaforma.' },
-  { id: 'beacon', label: 'Fari', hint: 'Clicca una cella per mettere o togliere un faro (la cella viene aggiunta se manca).' },
-  { id: 'start', label: 'Partenza', hint: 'Clicca una cella per spostare lì la sonda di partenza.' },
+const GRID_MODES: { id: GridMode; labelKey: DictKey; hintKey: DictKey }[] = [
+  { id: 'tile', labelKey: 'editor.grid.tile', hintKey: 'editor.grid.tileHint' },
+  { id: 'beacon', labelKey: 'editor.grid.beacon', hintKey: 'editor.grid.beaconHint' },
+  { id: 'start', labelKey: 'editor.grid.start', hintKey: 'editor.grid.startHint' },
 ];
 
 function renumber(levels: Level[]): Level[] {
   return levels.map((level, index) => ({ ...level, sector: index + 1 }));
 }
 
-function uniqueId(base: string, taken: Set<string>): string {
+function uniqueId(base: string, taken: Set<string>, fallback = 'sector'): string {
   const clean = base
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
-  let candidate = clean || 'settore';
+  let candidate = clean || fallback;
   let n = 2;
   while (taken.has(candidate)) {
-    candidate = `${clean || 'settore'}-${n}`;
+    candidate = `${clean || fallback}-${n}`;
     n += 1;
   }
   return candidate;
@@ -133,6 +129,7 @@ export function LevelEditor() {
   const levelIndex = useGame((state) => state.levelIndex);
   const closeEditor = useGame((state) => state.closeEditor);
   const notify = useGame((state) => state.notify);
+  const { lang, t } = useI18n();
 
   const [draft, setDraft] = useState<LevelsData>(() => getLevelsData());
   const [selectedId, setSelectedId] = useState<string>(() => {
@@ -185,7 +182,7 @@ export function LevelEditor() {
   const selected = draft.levels[selectedIndex] ?? draft.levels[0] ?? null;
 
   const applyNext = (next: LevelsData, selectId?: string) => {
-    const validation = validateLevelsData(serializeLevelsData(next));
+    const validation = validateLevelsData(serializeLevelsData(next), lang);
     setDraft(next);
     setErrors(validation.errors);
     setWarnings(validation.warnings);
@@ -215,20 +212,24 @@ export function LevelEditor() {
   const addSector = () => {
     if (!selected) return;
     const taken = new Set(draft.levels.map((level) => level.id));
-    const id = uniqueId(`s${String(draft.levels.length + 1).padStart(2, '0')}-nuovo-settore`, taken);
+    const id = uniqueId(
+      `s${String(draft.levels.length + 1).padStart(2, '0')}-${lang === 'en' ? 'new-sector' : 'nuovo-settore'}`,
+      taken,
+      lang === 'en' ? 'sector' : 'settore',
+    );
     const created: Level = {
       id,
       sector: draft.levels.length + 1,
       world: selected.world,
-      name: 'Nuovo settore',
+      name: t('editor.newName'),
       chapter: selected.chapter,
-      summary: 'Descrizione breve del nuovo settore.',
-      log: '«Una nuova riga di diario.»',
-      objective: 'Accendi i 2 fari.',
+      summary: t('editor.newSummary'),
+      log: t('editor.newLog'),
+      objective: t('editor.newObjective'),
       concept: {
-        title: 'Nuovo concetto',
-        badge: `${String(draft.levels.length + 1).padStart(2, '0')} · Nuovo`,
-        body: 'Spiega qui il concetto chiave del settore.',
+        title: t('editor.newConceptTitle'),
+        badge: t('editor.newConceptBadge', { n: String(draft.levels.length + 1).padStart(2, '0') }),
+        body: t('editor.newConceptBody'),
       },
       tools: ['avanti', 'accendi'],
       conditions: [],
@@ -257,8 +258,8 @@ export function LevelEditor() {
     if (!selected) return;
     const taken = new Set(draft.levels.map((level) => level.id));
     const copy = structuredClone(selected);
-    copy.id = uniqueId(`${selected.id}-copia`, taken);
-    copy.name = `${selected.name} (copia)`;
+    copy.id = uniqueId(`${selected.id}-${lang === 'en' ? 'copy' : 'copia'}`, taken, lang === 'en' ? 'sector' : 'settore');
+    copy.name = t('editor.copyName', { name: selected.name });
     const levels = [...draft.levels];
     levels.splice(selectedIndex + 1, 0, copy);
     applyNext({ ...draft, levels: renumber(levels) }, copy.id);
@@ -276,7 +277,7 @@ export function LevelEditor() {
   const deleteSector = () => {
     if (!selected) return;
     if (draft.levels.length <= 1) {
-      setErrors(['Serve almeno un settore.']);
+      setErrors([t('editor.needOne')]);
       return;
     }
     if (!confirmDelete) {
@@ -372,7 +373,7 @@ export function LevelEditor() {
   const runTest = () => {
     if (!selected) return;
     try {
-      const simulation = simulate(selected, selected.solution);
+      const simulation = simulate(selected, selected.solution, lang);
       const blocks = countBlocks(selected.solution);
       const stars = simulation.success ? starsFor(selected, selected.solution) : 0;
       setPreview({
@@ -392,7 +393,7 @@ export function LevelEditor() {
         frameIndex: 0,
         playing: false,
         ok: false,
-        message: `Impossibile provare la soluzione: ${detail}`,
+        message: t('editor.testError', { detail }),
         steps: 0,
         blocks: countBlocks(selected.solution),
         stars: 0,
@@ -426,8 +427,8 @@ export function LevelEditor() {
 
   const handleExport = () => {
     downloadText('levels.json', exportText);
-    setSaveNotice('Copia levels.json scaricata.');
-    notify('Copia levels.json scaricata.', 'ok');
+    setSaveNotice(t('editor.exported'));
+    notify(t('editor.exported'), 'ok');
   };
 
   const handleImportFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -437,9 +438,9 @@ export function LevelEditor() {
     try {
       const text = await file.text();
       const parsed: unknown = JSON.parse(text);
-      const result = validateLevelsData(parsed);
+      const result = validateLevelsData(parsed, lang);
       if (!result.data) {
-        setErrors(['Importazione rifiutata: il file non è valido.', ...result.errors].slice(0, 20));
+        setErrors([t('editor.importRejected'), ...result.errors].slice(0, 20));
         return;
       }
       setDraft(result.data);
@@ -450,11 +451,11 @@ export function LevelEditor() {
       applyLevelsData(result.data);
       saveDraft(result.data);
       setDraftActive(true);
-      setSaveNotice(`File importato: ${file.name}.`);
-      notify('Livelli importati e applicati.', 'ok');
+      setSaveNotice(t('editor.importedNotice', { name: file.name }));
+      notify(t('editor.importedToast'), 'ok');
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error);
-      setErrors([`Importazione non riuscita: ${detail}`]);
+      setErrors([t('editor.importFailed', { detail })]);
     }
   };
 
@@ -467,19 +468,19 @@ export function LevelEditor() {
     try {
       const handle = await picker({
         suggestedName: 'levels.json',
-        types: [{ description: 'Livelli LUMEN (JSON)', accept: { 'application/json': ['.json'] } }],
+        types: [{ description: t('editor.fileType'), accept: { 'application/json': ['.json'] } }],
       });
       const writable = await handle.createWritable();
       await writable.write(exportText);
       await writable.close();
       const name = handle.name ?? 'levels.json';
-      setSaveNotice(`File salvato: ${name}.`);
-      notify(`File salvato: ${name}.`, 'ok');
+      setSaveNotice(t('editor.savedNotice', { name }));
+      notify(t('editor.savedNotice', { name }), 'ok');
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return;
       const detail = error instanceof Error ? error.message : String(error);
       setSaveNotice('');
-      setErrors([`Salvataggio diretto non riuscito: ${detail}. Usa «Scarica copia».`]);
+      setErrors([t('editor.saveFailed', { detail })]);
     }
   };
 
@@ -501,8 +502,8 @@ export function LevelEditor() {
     setWarnings([]);
     setPreview(null);
     setDraftActive(false);
-    setSaveNotice('Livelli originali ripristinati.');
-    notify('Livelli originali ripristinati.', 'ok');
+    setSaveNotice(t('editor.resetNotice'));
+    notify(t('editor.resetNotice'), 'ok');
   };
 
   const worldOf = (id: WorldId): WorldInfo | undefined => draft.worlds.find((world) => world.id === id);
@@ -520,50 +521,56 @@ export function LevelEditor() {
         <header className="ed-head">
           <div className="ed-head-title">
             <span className="eyebrow">
-              <IconEdit size={13} /> Modalità docente
+              <IconEdit size={13} /> {t('editor.teacherMode')}
             </span>
-            <h2 id="editor-title">Editor dei settori</h2>
+            <h2 id="editor-title">{t('editor.title')}</h2>
           </div>
           <span
             className={`ed-status${hasErrors ? ' is-error' : draftActive ? ' is-draft' : ' is-default'}`}
             title={
               hasErrors
-                ? 'La bozza contiene errori e non è applicata al gioco'
+                ? t('editor.status.errorTitle')
                 : draftActive
-                  ? 'Modifiche salvate su questo computer'
-                  : 'Livelli originali'
+                  ? t('editor.status.draftTitle')
+                  : t('editor.status.defaultTitle')
             }
           >
-            {hasErrors ? `${errors.length} errori` : draftActive ? 'salvato qui' : 'originali'}
+            {hasErrors
+              ? t(errors.length === 1 ? 'editor.status.errorOne' : 'editor.status.errorMany', {
+                  n: errors.length,
+                })
+              : draftActive
+                ? t('editor.status.draft')
+                : t('editor.status.default')}
           </span>
           <div className="ed-actions">
             <button
               type="button"
               className="ed-btn ed-help-btn"
               onClick={() => setShowGuide(true)}
-              title="Rivedi la guida: come si usa l’editor"
+              title={t('editor.helpTitle')}
             >
               <IconHelp size={15} />
-              <span>Guida</span>
+              <span>{t('editor.help')}</span>
             </button>
             <button
               type="button"
               className="ed-btn"
               onClick={handleExport}
-              title="Scarica una copia di levels.json"
+              title={t('editor.downloadTitle')}
               disabled={hasErrors}
             >
               <IconDownload size={15} />
-              <span>Scarica copia</span>
+              <span>{t('editor.download')}</span>
             </button>
             <button
               type="button"
               className="ed-btn"
               onClick={() => fileInputRef.current?.click()}
-              title="Importa un file levels.json"
+              title={t('editor.importTitle')}
             >
               <IconUpload size={15} />
-              <span>Importa file</span>
+              <span>{t('editor.importFile')}</span>
             </button>
             <input
               ref={fileInputRef}
@@ -571,7 +578,7 @@ export function LevelEditor() {
               accept=".json,application/json"
               className="sr-only"
               tabIndex={-1}
-              aria-label="Importa levels.json"
+              aria-label={t('editor.importAria')}
               onChange={handleImportFile}
             />
             <button
@@ -579,37 +586,29 @@ export function LevelEditor() {
               className="ed-btn"
               onClick={handleSaveFile}
               disabled={!canSaveFile || hasErrors}
-              title={
-                !canSaveFile
-                  ? 'Salvataggio diretto disponibile in Chrome/Edge. Usa «Scarica copia».'
-                  : 'Scrivi direttamente sul file levels.json'
-              }
+              title={!canSaveFile ? t('editor.saveNoPicker') : t('editor.saveTitle')}
             >
               <IconSave size={15} />
-              <span>Salva su file</span>
+              <span>{t('editor.saveFile')}</span>
             </button>
             <button
               type="button"
               className={`ed-btn danger${confirmReset ? ' is-confirming' : ''}`}
               onClick={handleResetDefaults}
-              title={
-                confirmReset
-                  ? 'Clicca di nuovo: ripristina i livelli originali'
-                  : 'Ripristina i livelli originali'
-              }
+              title={confirmReset ? t('editor.resetConfirmTitle') : t('editor.resetTitle')}
             >
               <IconReset size={15} />
-              <span>{confirmReset ? 'Confermi?' : 'Ripristina'}</span>
+              <span>{confirmReset ? t('editor.confirm') : t('editor.reset')}</span>
             </button>
             <button
               type="button"
               className="ed-close"
               onClick={closeEditor}
-              aria-label="Chiudi l’editor dei settori"
-              title="Chiudi (Esc)"
+              aria-label={t('editor.closeAria')}
+              title={t('common.closeEsc')}
             >
               <IconX size={17} />
-              <span>Chiudi</span>
+              <span>{t('common.close')}</span>
             </button>
           </div>
         </header>
@@ -618,24 +617,24 @@ export function LevelEditor() {
           <div className="ed-issues-wrap">
             {errors.length > 0 && (
               <div className="ed-issues is-error" role="alert">
-                <b>Da correggere ({errors.length})</b>
+                <b>{t('editor.errorsTitle', { n: errors.length })}</b>
                 <ul>
                   {errors.slice(0, 5).map((message, index) => (
                     <li key={index}>{message}</li>
                   ))}
                 </ul>
-                {errors.length > 5 && <span>…e altri {errors.length - 5} errori.</span>}
+                {errors.length > 5 && <span>{t('editor.moreErrors', { n: errors.length - 5 })}</span>}
               </div>
             )}
             {warnings.length > 0 && (
               <div className="ed-issues is-warn" role="status">
-                <b>Avvisi ({warnings.length})</b>
+                <b>{t('editor.warningsTitle', { n: warnings.length })}</b>
                 <ul>
                   {warnings.slice(0, 3).map((message, index) => (
                     <li key={index}>{message}</li>
                   ))}
                 </ul>
-                {warnings.length > 3 && <span>…e altri {warnings.length - 3} avvisi.</span>}
+                {warnings.length > 3 && <span>{t('editor.moreWarnings', { n: warnings.length - 3 })}</span>}
               </div>
             )}
             {saveNotice && <div className="ed-save-notice">{saveNotice}</div>}
@@ -643,8 +642,8 @@ export function LevelEditor() {
         )}
 
         <div className="ed-body">
-          <aside className="ed-side" aria-label="Elenco dei settori">
-            <div className="ed-side-list" role="listbox" aria-label="Settori">
+          <aside className="ed-side" aria-label={t('editor.sideAria')}>
+            <div className="ed-side-list" role="listbox" aria-label={t('picker.title')}>
               {draft.levels.map((level, index) => {
                 const active = selected?.id === level.id;
                 return (
@@ -654,7 +653,7 @@ export function LevelEditor() {
                     role="option"
                     aria-selected={active}
                     className={`ed-level${active ? ' is-active' : ''}`}
-                    title={`${sectorLabel({ sector: index + 1 })} · ${level.name}`}
+                    title={`${sectorLabel({ sector: index + 1 }, lang)} · ${level.name}`}
                     onClick={() => {
                       setSelectedId(level.id);
                       setPreview(null);
@@ -662,70 +661,66 @@ export function LevelEditor() {
                   >
                     <span className="ed-level-num">{String(index + 1).padStart(2, '0')}</span>
                     <span className="ed-level-text">
-                      <b>{level.name || 'Senza nome'}</b>
-                      <em>Mondo {level.world}</em>
+                      <b>{level.name || t('editor.unnamed')}</b>
+                      <em>{t('topbar.worldLabel', { id: level.world })}</em>
                     </span>
                   </button>
                 );
               })}
             </div>
-            <div className="ed-side-actions" role="group" aria-label="Gestisci settori">
+            <div className="ed-side-actions" role="group" aria-label={t('editor.manageAria')}>
               <button
                 type="button"
                 className="ed-side-btn is-primary"
                 onClick={addSector}
-                title="Aggiungi un settore dopo quello selezionato"
-                aria-label="Aggiungi settore"
+                title={t('editor.addTitle')}
+                aria-label={t('editor.addAria')}
               >
                 <IconPlus size={15} />
-                <span>Nuovo settore</span>
+                <span>{t('editor.newSector')}</span>
               </button>
               <button
                 type="button"
                 className="ed-side-btn"
                 onClick={duplicateSector}
-                title="Duplica il settore selezionato"
-                aria-label="Duplica settore"
+                title={t('editor.dupTitle')}
+                aria-label={t('editor.dupAria')}
               >
                 <IconCopy size={14} />
-                <span>Duplica</span>
+                <span>{t('editor.duplicate')}</span>
               </button>
               <button
                 type="button"
                 className="ed-side-btn"
                 onClick={() => moveSector(-1)}
                 disabled={selectedIndex <= 0}
-                title="Sposta il settore su"
-                aria-label="Sposta settore su"
+                title={t('editor.upTitle')}
+                aria-label={t('editor.upAria')}
               >
                 <IconArrowUp size={14} />
-                <span>Su</span>
+                <span>{t('editor.up')}</span>
               </button>
               <button
                 type="button"
                 className="ed-side-btn"
                 onClick={() => moveSector(1)}
                 disabled={selectedIndex >= draft.levels.length - 1}
-                title="Sposta il settore giù"
-                aria-label="Sposta settore giù"
+                title={t('editor.downTitle')}
+                aria-label={t('editor.downAria')}
               >
                 <IconArrowDown size={14} />
-                <span>Giù</span>
+                <span>{t('editor.down')}</span>
               </button>
               <button
                 type="button"
                 className={`ed-side-btn danger is-wide${confirmDelete ? ' is-confirming' : ''}`}
                 onClick={deleteSector}
                 disabled={draft.levels.length <= 1}
-                title={
-                  confirmDelete
-                    ? 'Clicca di nuovo per eliminare il settore'
-                    : 'Elimina il settore selezionato'
-                }
-                aria-label="Elimina settore"
+                title={confirmDelete ? t('editor.deleteConfirmTitle') : t('editor.deleteTitle')}
+                aria-label={t('editor.deleteAria')}
               >
                 <IconTrash size={14} />
-                <span>{confirmDelete ? 'Confermi?' : 'Elimina'}</span>
+                <span>{confirmDelete ? t('editor.confirm') : t('editor.delete')}</span>
               </button>
             </div>
           </aside>
@@ -734,13 +729,13 @@ export function LevelEditor() {
             {showGuide && (
               <section className="ed-guide" aria-labelledby="ed-guide-title">
                 <div className="ed-guide-head">
-                  <h3 id="ed-guide-title">Come si usa l’editor</h3>
+                  <h3 id="ed-guide-title">{t('editor.guide.title')}</h3>
                   <button
                     type="button"
                     className="ed-guide-x"
                     onClick={closeGuide}
-                    aria-label="Chiudi la guida dell’editor"
-                    title="Chiudi la guida"
+                    aria-label={t('editor.guide.closeAria')}
+                    title={t('editor.guide.closeTitle')}
                   >
                     <IconX size={15} />
                   </button>
@@ -749,26 +744,25 @@ export function LevelEditor() {
                   <li>
                     <b>1</b>
                     <span>
-                      <strong>Scegli il settore</strong> da modificare nell’elenco a sinistra.
+                      <strong>{t('editor.guide.s1Lead')}</strong> {t('editor.guide.s1Rest')}
                     </span>
                   </li>
                   <li>
                     <b>2</b>
                     <span>
-                      <strong>Cambia i testi e i dati</strong> qui a destra: nome, obiettivo, strumenti, stelle.
+                      <strong>{t('editor.guide.s2Lead')}</strong> {t('editor.guide.s2Rest')}
                     </span>
                   </li>
                   <li>
                     <b>3</b>
                     <span>
-                      <strong>Per la griglia</strong> scegli Piattaforma, Fari o Partenza, poi clicca le celle.
+                      <strong>{t('editor.guide.s3Lead')}</strong> {t('editor.guide.s3Rest')}
                     </span>
                   </li>
                   <li>
                     <b>4</b>
                     <span>
-                      <strong>Prova la soluzione</strong> con «Prova soluzione» e salva con «Salva su file» o «Scarica
-                      copia». Le modifiche restano già salvate su questo computer.
+                      <strong>{t('editor.guide.s4Lead')}</strong> {t('editor.guide.s4Rest')}
                     </span>
                   </li>
                 </ol>
@@ -779,15 +773,15 @@ export function LevelEditor() {
                       checked={dontShowGuide}
                       onChange={(event) => setDontShowGuide(event.target.checked)}
                     />
-                    <span>Non mostrare più</span>
+                    <span>{t('editor.guide.dontShow')}</span>
                   </label>
                   <button type="button" className="btn-primary small" onClick={closeGuide}>
-                    Ho capito
+                    {t('help.gotIt')}
                   </button>
                 </div>
               </section>
             )}
-            <div className="ed-tabs" role="tablist" aria-label="Contenuti dell’editor">
+            <div className="ed-tabs" role="tablist" aria-label={t('editor.tabsAria')}>
               <button
                 type="button"
                 role="tab"
@@ -795,7 +789,7 @@ export function LevelEditor() {
                 className={tab === 'sector' ? 'is-active' : undefined}
                 onClick={() => setTab('sector')}
               >
-                Settore
+                {t('editor.tabSector')}
               </button>
               <button
                 type="button"
@@ -804,7 +798,7 @@ export function LevelEditor() {
                 className={tab === 'story' ? 'is-active' : undefined}
                 onClick={() => setTab('story')}
               >
-                Storia
+                {t('editor.tabStory')}
               </button>
             </div>
 
@@ -813,20 +807,21 @@ export function LevelEditor() {
                 <div className="ed-form">
                   <section className="ed-section">
                     <h3>
-                      <span className="ed-num">{String(selectedIndex + 1).padStart(2, '0')}</span> Identità
+                      <span className="ed-num">{String(selectedIndex + 1).padStart(2, '0')}</span>{' '}
+                      {t('editor.section.identity')}
                     </h3>
                     <div className="ed-grid-fields">
-                      <Field label="ID" hint="Identificativo del settore; viene letto da soli.">
+                      <Field label="ID" hint={t('editor.field.idHint')}>
                         <input className="ed-input" value={selected.id} readOnly />
                       </Field>
-                      <Field label="Nome">
+                      <Field label={t('editor.field.name')}>
                         <input
                           className="ed-input"
                           value={selected.name}
                           onChange={(event) => updateSelected((level) => ({ ...level, name: event.target.value }))}
                         />
                       </Field>
-                      <Field label="Mondo">
+                      <Field label={t('editor.field.world')}>
                         <select
                           className="ed-input"
                           value={selected.world}
@@ -836,12 +831,15 @@ export function LevelEditor() {
                         >
                           {WORLD_IDS.map((id) => (
                             <option key={id} value={id}>
-                              {id} · {worldOf(id)?.name ?? 'Mondo'}
+                              {t('editor.worldOption', {
+                                id,
+                                name: worldOf(id)?.name ?? t('editor.worldFallback'),
+                              })}
                             </option>
                           ))}
                         </select>
                       </Field>
-                      <Field label="Capitolo">
+                      <Field label={t('editor.field.chapter')}>
                         <input
                           className="ed-input"
                           value={selected.chapter}
@@ -852,9 +850,9 @@ export function LevelEditor() {
                   </section>
 
                   <section className="ed-section">
-                    <h3>Testi</h3>
+                    <h3>{t('editor.section.texts')}</h3>
                     <div className="ed-grid-fields">
-                      <Field label="Riassunto" wide>
+                      <Field label={t('editor.field.summary')} wide>
                         <textarea
                           className="ed-input"
                           rows={2}
@@ -862,7 +860,7 @@ export function LevelEditor() {
                           onChange={(event) => updateSelected((level) => ({ ...level, summary: event.target.value }))}
                         />
                       </Field>
-                      <Field label="Obiettivo" wide>
+                      <Field label={t('editor.field.objective')} wide>
                         <textarea
                           className="ed-input"
                           rows={2}
@@ -870,7 +868,7 @@ export function LevelEditor() {
                           onChange={(event) => updateSelected((level) => ({ ...level, objective: event.target.value }))}
                         />
                       </Field>
-                      <Field label="Riga di diario" hint="Frase del Prof. Netto mostrata nella mappa" wide>
+                      <Field label={t('editor.field.log')} hint={t('editor.field.logHint')} wide>
                         <textarea
                           className="ed-input"
                           rows={2}
@@ -878,7 +876,7 @@ export function LevelEditor() {
                           onChange={(event) => updateSelected((level) => ({ ...level, log: event.target.value }))}
                         />
                       </Field>
-                      <Field label="Concetto · titolo">
+                      <Field label={t('editor.field.conceptTitle')}>
                         <input
                           className="ed-input"
                           value={selected.concept.title}
@@ -890,7 +888,7 @@ export function LevelEditor() {
                           }
                         />
                       </Field>
-                      <Field label="Concetto · etichetta">
+                      <Field label={t('editor.field.conceptBadge')}>
                         <input
                           className="ed-input"
                           value={selected.concept.badge}
@@ -902,7 +900,7 @@ export function LevelEditor() {
                           }
                         />
                       </Field>
-                      <Field label="Concetto · testo" wide>
+                      <Field label={t('editor.field.conceptBody')} wide>
                         <textarea
                           className="ed-input"
                           rows={3}
@@ -915,7 +913,7 @@ export function LevelEditor() {
                           }
                         />
                       </Field>
-                      <Field label="Concetto · esempio Python" hint="Facoltativo. Vuoto per nascondere l’esempio." wide>
+                      <Field label={t('editor.field.conceptSnippet')} hint={t('editor.field.conceptSnippetHint')} wide>
                         <textarea
                           className="ed-input ed-mono"
                           rows={3}
@@ -935,8 +933,8 @@ export function LevelEditor() {
                   </section>
 
                   <section className="ed-section">
-                    <h3>Strumenti e condizioni</h3>
-                    <div className="ed-checks" role="group" aria-label="Strumenti disponibili">
+                    <h3>{t('editor.section.tools')}</h3>
+                    <div className="ed-checks" role="group" aria-label={t('editor.toolsAria')}>
                       {TOOL_IDS.map((tool) => {
                         const on = selected.tools.includes(tool);
                         return (
@@ -954,12 +952,12 @@ export function LevelEditor() {
                               }
                             />
                             <ToolGlyph kind={tool} size={14} />
-                            <span>{TOOL_LABEL[tool]}</span>
+                            <span>{toolLabel(tool, lang)}</span>
                           </label>
                         );
                       })}
                     </div>
-                    <div className="ed-checks" role="group" aria-label="Condizioni disponibili">
+                    <div className="ed-checks" role="group" aria-label={t('editor.condsAria')}>
                       {COND_IDS.map((cond) => {
                         const on = selected.conditions.includes(cond);
                         return (
@@ -976,7 +974,7 @@ export function LevelEditor() {
                                 }))
                               }
                             />
-                            <span>{conditionDotLabel(cond)}</span>
+                            <span>{conditionDotLabel(cond, lang)}</span>
                           </label>
                         );
                       })}
@@ -984,9 +982,9 @@ export function LevelEditor() {
                   </section>
 
                   <section className="ed-section">
-                    <h3>Stelle e sfida</h3>
+                    <h3>{t('editor.section.stars')}</h3>
                     <div className="ed-grid-fields">
-                      <Field label="3★ entro (par)" hint="Numero massimo di blocchi per 3 stelle">
+                      <Field label={t('editor.field.par')} hint={t('editor.field.parHint')}>
                         <input
                           className="ed-input"
                           type="number"
@@ -997,7 +995,7 @@ export function LevelEditor() {
                           }
                         />
                       </Field>
-                      <Field label="2★ entro (par2)" hint="Numero massimo di blocchi per 2 stelle">
+                      <Field label={t('editor.field.par2')} hint={t('editor.field.par2Hint')}>
                         <input
                           className="ed-input"
                           type="number"
@@ -1009,8 +1007,8 @@ export function LevelEditor() {
                         />
                       </Field>
                       <div className="ed-field is-wide">
-                        <span className="ed-label">Difficoltà</span>
-                        <div className="ed-modes" role="group" aria-label="Difficoltà del settore">
+                        <span className="ed-label">{t('editor.field.difficulty')}</span>
+                        <div className="ed-modes" role="group" aria-label={t('editor.difficultyAria')}>
                           {DIFFICULTY_IDS.map((value) => (
                             <button
                               key={value}
@@ -1019,9 +1017,12 @@ export function LevelEditor() {
                               onClick={() =>
                                 updateSelected((level) => ({ ...level, difficulty: value }))
                               }
-                              title={`Difficoltà ${value} di 4 · ${DIFFICULTY_LABEL[value]}`}
+                              title={t('editor.difficultyTitle', {
+                                value,
+                                label: difficultyLabel(value, lang),
+                              })}
                             >
-                              {value} · {DIFFICULTY_LABEL[value]}
+                              {value} · {difficultyLabel(value, lang)}
                             </button>
                           ))}
                         </div>
@@ -1040,15 +1041,15 @@ export function LevelEditor() {
                             });
                           }}
                         />
-                        <span>Sfida di trasferimento</span>
+                        <span>{t('editor.field.challenge')}</span>
                       </label>
                     </div>
                   </section>
 
                   <section className="ed-section">
                     <div className="ed-section-head">
-                      <h3>Griglia</h3>
-                      <div className="ed-modes" role="group" aria-label="Cosa modificare nella griglia">
+                      <h3>{t('editor.section.grid')}</h3>
+                      <div className="ed-modes" role="group" aria-label={t('editor.grid.aria')}>
                         {GRID_MODES.map((mode) => (
                           <button
                             key={mode.id}
@@ -1056,19 +1057,19 @@ export function LevelEditor() {
                             className={`ed-mode ed-mode-${mode.id}${gridMode === mode.id ? ' is-active' : ''}`}
                             aria-pressed={gridMode === mode.id}
                             onClick={() => setGridMode(mode.id)}
-                            title={mode.hint}
+                            title={t(mode.hintKey)}
                           >
-                            {mode.label}
+                            {t(mode.labelKey)}
                           </button>
                         ))}
-                        <button type="button" className="ed-clear-grid" onClick={clearGrid} title="Svuota la griglia">
-                          Svuota
+                        <button type="button" className="ed-clear-grid" onClick={clearGrid} title={t('editor.grid.clearTitle')}>
+                          {t('editor.grid.clear')}
                         </button>
                       </div>
                     </div>
                     <p className="ed-grid-instruction" role="status" aria-live="polite">
-                      <b>{GRID_MODES.find((mode) => mode.id === gridMode)?.label}:</b>{' '}
-                      {GRID_MODES.find((mode) => mode.id === gridMode)?.hint}
+                      <b>{t(GRID_MODES.find((mode) => mode.id === gridMode)?.labelKey ?? 'editor.grid.tile')}:</b>{' '}
+                      {t(GRID_MODES.find((mode) => mode.id === gridMode)?.hintKey ?? 'editor.grid.tileHint')}
                     </p>
                     <div className="ed-grid-tools">
                       <div className="ed-grid-wrap">
@@ -1077,14 +1078,18 @@ export function LevelEditor() {
                             className="ed-grid"
                             style={{ gridTemplateColumns: `repeat(${gridBounds.xList.length}, 34px)` }}
                             role="grid"
-                            aria-label="Griglia della piattaforma"
+                            aria-label={t('editor.grid.gridAria')}
                           >
                             {gridBounds.yList.map((y) =>
                               gridBounds.xList.map((x) => {
                                 const isTile = selected.tiles.some(([tx, ty]) => tx === x && ty === y);
                                 const isBeacon = selected.beacons.some(([bx, by]) => bx === x && by === y);
                                 const isStart = selected.start.x === x && selected.start.y === y;
-                                const label = `Cella ${x}, ${y}${isTile ? ', piattaforma' : ''}${isBeacon ? ', faro' : ''}${isStart ? ', partenza' : ''}`;
+                                const label = `${t('editor.grid.cell', { x, y })}${
+                                  isTile ? t('editor.grid.cellTile') : ''
+                                }${isBeacon ? t('editor.grid.cellBeacon') : ''}${
+                                  isStart ? t('editor.grid.cellStart') : ''
+                                }`;
                                 return (
                                   <button
                                     key={`${x},${y}`}
@@ -1105,11 +1110,11 @@ export function LevelEditor() {
                           </div>
                         )}
                         {!gridBounds && (
-                          <p className="ed-grid-hint">Clicca una cella per iniziare: la griglia cresce da sola.</p>
+                          <p className="ed-grid-hint">{t('editor.grid.emptyHint')}</p>
                         )}
                       </div>
                       <div className="ed-grid-side">
-                        <Field label="Direzione di partenza">
+                        <Field label={t('editor.field.startDir')}>
                           <select
                             className="ed-input"
                             value={selected.start.dir}
@@ -1119,37 +1124,37 @@ export function LevelEditor() {
                             }}
                           >
                             {DIR_OPTIONS.map((dir) => (
-                              <option key={dir.value} value={dir.value}>
-                                {dir.label} ({dir.value})
+                              <option key={dir} value={dir}>
+                                {dirLabel(dir, lang)} ({dir})
                               </option>
                             ))}
                           </select>
                         </Field>
                         <div className="ed-grid-stats">
                           <span>
-                            Celle <b>{selected.tiles.length}</b>
+                            {t('editor.grid.tiles')} <b>{selected.tiles.length}</b>
                           </span>
                           <span>
-                            Fari <b>{selected.beacons.length}</b>
+                            {t('editor.grid.beacons')} <b>{selected.beacons.length}</b>
                           </span>
                           <span>
-                            Partenza <b>({selected.start.x}, {selected.start.y})</b>
+                            {t('editor.grid.startStat')} <b>({selected.start.x}, {selected.start.y})</b>
                           </span>
                         </div>
                         <p className="ed-grid-hint">
-                          I fari sono {selected.beacons.length}; servono tutti accesi per completare il settore.
+                          {t('editor.grid.beaconsHint', { n: selected.beacons.length })}
                         </p>
                       </div>
                     </div>
                   </section>
                 </div>
 
-                <aside className="ed-preview" aria-label="Anteprima e prova soluzione">
+                <aside className="ed-preview" aria-label={t('editor.preview.aria')}>
                   <div className="ed-preview-head">
-                    <h3>Anteprima</h3>
-                    <button type="button" className="btn-primary small" onClick={runTest} title="Esegui la soluzione di riferimento">
+                    <h3>{t('editor.preview.title')}</h3>
+                    <button type="button" className="btn-primary small" onClick={runTest} title={t('editor.preview.runTitle')}>
                       <IconPlay size={13} />
-                      <span>Prova soluzione</span>
+                      <span>{t('editor.preview.run')}</span>
                     </button>
                   </div>
                   <div className="ed-preview-scene">
@@ -1158,20 +1163,21 @@ export function LevelEditor() {
                       probe={previewFrame?.probe ?? selected.start}
                       lit={previewFrame?.lit ?? selected.beacons.map(() => false)}
                       complete={previewFrame?.kind === 'success'}
+                      lang={lang}
                     />
                   </div>
                   {preview ? (
                     <div className={`ed-test-result${preview.ok ? ' is-ok' : ' is-fail'}`} role="status">
-                      <b>{preview.ok ? 'Soluzione riuscita' : 'Soluzione non riuscita'}</b>
+                      <b>{preview.ok ? t('editor.preview.ok') : t('editor.preview.fail')}</b>
                       <span>
-                        {preview.blocks} blocchi · {preview.steps} passi
-                        {preview.ok ? ` · ${preview.stars}★ su 3` : ''}
+                        {t('editor.preview.stats', { blocks: preview.blocks, steps: preview.steps })}
+                        {preview.ok ? ` · ${t('editor.preview.stars', { n: preview.stars })}` : ''}
                       </span>
                       <em>{preview.message}</em>
                     </div>
                   ) : (
                     <p className="ed-preview-hint">
-                      Prova la soluzione di riferimento: la sonda si muove nell’anteprima e vedi esito, passi e stelle.
+                      {t('editor.preview.hint')}
                     </p>
                   )}
                 </aside>
@@ -1181,9 +1187,9 @@ export function LevelEditor() {
             {tab === 'story' && (
               <div className="ed-story">
                 <section className="ed-section">
-                  <h3>Storia</h3>
+                  <h3>{t('editor.tabStory')}</h3>
                   <div className="ed-grid-fields">
-                    <Field label="Titolo" wide>
+                    <Field label={t('editor.field.title')} wide>
                       <input
                         className="ed-input"
                         value={draft.story.title}
@@ -1192,7 +1198,7 @@ export function LevelEditor() {
                         }
                       />
                     </Field>
-                    <Field label="Epilogo" hint="Mostrato alla prima vittoria dell’Anello finale. Firma inclusa." wide>
+                    <Field label={t('editor.field.epilogue')} hint={t('editor.field.epilogueHint')} wide>
                       <textarea
                         className="ed-input"
                         rows={5}
@@ -1207,10 +1213,11 @@ export function LevelEditor() {
                 {draft.worlds.map((world) => (
                   <section className="ed-section" key={world.id}>
                     <h3>
-                      <span className="ed-num" style={{ background: world.accent }} /> Mondo {world.id}
+                      <span className="ed-num" style={{ background: world.accent }} />{' '}
+                      {t('topbar.worldLabel', { id: world.id })}
                     </h3>
                     <div className="ed-grid-fields">
-                      <Field label="Nome">
+                      <Field label={t('editor.field.worldName')}>
                         <input
                           className="ed-input"
                           value={world.name}
@@ -1224,7 +1231,7 @@ export function LevelEditor() {
                           }
                         />
                       </Field>
-                      <Field label="Nome breve">
+                      <Field label={t('editor.field.worldShort')}>
                         <input
                           className="ed-input"
                           value={world.short}
@@ -1238,7 +1245,7 @@ export function LevelEditor() {
                           }
                         />
                       </Field>
-                      <Field label="Capitolo">
+                      <Field label={t('editor.field.worldChapter')}>
                         <input
                           className="ed-input"
                           value={world.chapter}
@@ -1252,7 +1259,7 @@ export function LevelEditor() {
                           }
                         />
                       </Field>
-                      <Field label="Accento">
+                      <Field label={t('editor.field.accent')}>
                         <input
                           className="ed-input ed-color"
                           type="color"
@@ -1267,7 +1274,7 @@ export function LevelEditor() {
                           }
                         />
                       </Field>
-                      <Field label="Testo della card di introduzione" hint="Mostrata una sola volta, al primo ingresso nel mondo" wide>
+                      <Field label={t('editor.field.worldIntro')} hint={t('editor.field.worldIntroHint')} wide>
                         <textarea
                           className="ed-input"
                           rows={2}

@@ -1,3 +1,4 @@
+import { t, type DictKey, type Lang } from './i18n';
 import type { ActionId, BlockKind, BlockNode, CondId, Program, ToolId } from './types';
 
 export const ACTIONS: ActionId[] = ['avanti', 'accendi', 'gira_a_destra', 'gira_a_sinistra'];
@@ -105,9 +106,9 @@ export function condForSelection(
 }
 
 /** Two-word label with a separator, used in the teacher editor checkboxes. */
-export function conditionDotLabel(cond: CondId): string {
+export function conditionDotLabel(cond: CondId, lang: Lang = 'it'): string {
   const parts = condParts(cond);
-  return `${COND_CONTEXT_LABEL[parts.context]} · ${COND_OUTCOME_LABEL[parts.outcome]}`;
+  return `${condContextLabel(parts.context, lang)} · ${condOutcomeLabel(parts.outcome, lang)}`;
 }
 
 /** Compact label for ARIA labels, drag ghosts, toasts and the teacher editor. */
@@ -353,39 +354,80 @@ export function shiftBlock(program: Program, id: string, delta: -1 | 1): Program
   return moveBlock(program, id, loc.parentId, slot);
 }
 
+/** Friendly label shown on block surfaces, drag ghosts and ARIA labels. */
+export function blockShortLabel(block: BlockNode, lang: Lang = 'it'): string {
+  switch (block.kind) {
+    case 'repeat':
+      return `${toolLabel('repeat', lang)} ${block.times ?? 1}`;
+    case 'if':
+      return `${toolLabel('if', lang)} ${condLabel(block.cond ?? 'su_faro', lang)}`;
+    case 'while':
+      return `${toolLabel('while', lang)} ${condLabel(block.cond ?? 'su_faro', lang)}`;
+    default:
+      return toolLabel(block.kind, lang);
+  }
+}
+
+export type { DictKey };
+
+/** Short label of a tool block in the given language. */
+export function toolLabel(tool: ToolId, lang: Lang = 'it'): string {
+  return t(lang, `tool.${tool}` as DictKey);
+}
+
+/** Tooltip describing a tool block. */
+export function toolTitle(tool: ToolId, lang: Lang = 'it'): string {
+  return t(lang, `toolTitle.${tool}` as DictKey);
+}
+
+export function condContextLabel(context: CondContext, lang: Lang = 'it'): string {
+  return t(lang, `condCtx.${context}` as DictKey);
+}
+
+export function condOutcomeLabel(outcome: CondOutcome, lang: Lang = 'it'): string {
+  return t(lang, `condOut.${outcome}` as DictKey);
+}
+
+/** Full condition label ("il faro c’è" / "beacon on"). */
+export function condLabel(cond: CondId, lang: Lang = 'it'): string {
+  return t(lang, `cond.${cond}` as DictKey);
+}
+
+/** Python action statement for a block kind, e.g. `forward()` in English. */
+export function actionCode(action: ActionId, lang: Lang = 'it'): string {
+  return t(lang, `code.${action}` as DictKey);
+}
+
+/** Python condition expression for a condition id. */
+export function condCode(cond: CondId, lang: Lang = 'it'): string {
+  return t(lang, `codeCond.${cond}` as DictKey);
+}
+
+/** Name of the procedure in the given language (`passo` / `step`); internal ids stay unchanged. */
+export function procedureName(lang: Lang = 'it'): string {
+  return t(lang, 'proc.name');
+}
+
 /** Python-ish label used in the Python panel map card and accessible names. */
-export function blockDisplayName(block: BlockNode): string {
+export function blockDisplayName(block: BlockNode, lang: Lang = 'it'): string {
   switch (block.kind) {
     case 'avanti':
     case 'accendi':
     case 'gira_a_destra':
     case 'gira_a_sinistra':
+      return actionCode(block.kind, lang);
     case 'call':
-      return `${block.kind === 'call' ? 'passo' : block.kind}()`;
+      return `${procedureName(lang)}()`;
     case 'repeat':
       return `for _ in range(${block.times ?? 1})`;
     case 'if':
-      return `if ${COND_CODE[block.cond ?? 'su_faro']}`;
+      return `if ${condCode(block.cond ?? 'su_faro', lang)}`;
     case 'while':
-      return `while ${COND_CODE[block.cond ?? 'su_faro']}`;
+      return `while ${condCode(block.cond ?? 'su_faro', lang)}`;
     case 'def':
-      return 'def passo()';
+      return t(lang, 'proc.def');
     default:
       return block.kind;
-  }
-}
-
-/** Friendly label shown on block surfaces, drag ghosts and ARIA labels. */
-export function blockShortLabel(block: BlockNode): string {
-  switch (block.kind) {
-    case 'repeat':
-      return `${TOOL_LABEL.repeat} ${block.times ?? 1}`;
-    case 'if':
-      return `${TOOL_LABEL.if} ${COND_LABEL[block.cond ?? 'su_faro']}`;
-    case 'while':
-      return `${TOOL_LABEL.while} ${COND_LABEL[block.cond ?? 'su_faro']}`;
-    default:
-      return TOOL_LABEL[block.kind];
   }
 }
 

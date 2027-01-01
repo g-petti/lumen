@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { TOOL_LABEL } from '../game/blocks';
+import { toolLabel } from '../game/blocks';
 import { getLevel } from '../game/levels';
-import { useGame } from '../game/store';
+import { useGame, useI18n } from '../game/store';
 import type { BlockKind } from '../game/types';
 import { IconPlay, IconStar, IconTrash, IconX, ToolGlyph } from './Icons';
 
@@ -82,6 +82,7 @@ export function Guide() {
   const finishTutorial = useGame((state) => state.finishTutorial);
   const markTutorialCelebrated = useGame((state) => state.markTutorialCelebrated);
   const notify = useGame((state) => state.notify);
+  const { lang, t } = useI18n();
 
   const level = getLevel(levelIndex);
   const program = programs[level.id] ?? [];
@@ -116,37 +117,37 @@ export function Guide() {
     if (hasExtra) {
       return {
         kind: 'fix',
-        title: 'Togli i blocchi in più',
-        text: 'Per seguire la guida, trascina sul cestino in alto i blocchi in più. Puoi anche selezionarli e premere Canc.',
+        title: t('guide.fixTitle'),
+        text: t('guide.fixText'),
         targets: ['.blk-wrap[data-guide-extra]', '[data-block-trash]'],
         stepNumber: Math.min(prefix + 1, FIRST_SOLUTION.length),
       };
     }
     if (prefix < FIRST_SOLUTION.length) {
       const tool = FIRST_SOLUTION[prefix];
-      const label = TOOL_LABEL[tool];
+      const label = toolLabel(tool, lang);
       return {
         kind: 'blocks',
         tool,
-        title: `Aggiungi ${label}`,
+        title: t('guide.addTitle', { label }),
         text:
           prefix === 0
-            ? `Prendi ${label} dalla palette e trascinalo qui sopra nel programma (oppure toccalo).`
+            ? t('guide.add0', { label })
             : prefix === 1
-              ? `Ora trascina ${label} subito dopo Avanti, dentro il programma.`
-              : `Aggiungi un altro ${label} in fondo al programma.`,
+              ? t('guide.add1', { label, prev: toolLabel('avanti', lang) })
+              : t('guide.addN', { label }),
         targets: [`[data-tool="${tool}"]`, '.program-card'],
         stepNumber: prefix + 1,
       };
     }
     return {
       kind: 'run',
-      title: 'Premi Esegui',
-      text: 'Il programma è pronto: premi Esegui e guarda la sonda accendere i fari.',
+      title: t('guide.runTitle'),
+      text: t('guide.runText'),
       targets: ['.run-btn'],
       stepNumber: TOTAL_STEPS,
     };
-  }, [isFirst, hasExtra, prefix]);
+  }, [isFirst, hasExtra, prefix, lang, t]);
 
   // Highlight the root blocks that come after the expected sequence (guide `fix` step).
   useEffect(() => {
@@ -207,22 +208,19 @@ export function Guide() {
 
   if (showFinalCard) {
     return (
-      <div className="guide-final" role="dialog" aria-label="Guida completata">
+      <div className="guide-final" role="dialog" aria-label={t('guide.finalAria')}>
         <div className="guide-card guide-card-final" aria-live="polite">
           <div className="guide-final-icon" aria-hidden="true">
             <IconStar size={22} />
           </div>
           <div className="guide-card-copy">
-            <span className="guide-step">Missione riuscita</span>
-            <b>Fatto! Hai acceso i due fari.</b>
-            <p>
-              Le stelle premiano i programmi con meno blocchi: qui il massimo è 3 stelle con {FIRST_SOLUTION.length}{' '}
-              blocchi. Ora scegli il settore 02 dalla mappa: il resto della missione ti aspetta.
-            </p>
+            <span className="guide-step">{t('guide.finalStep')}</span>
+            <b>{t('guide.finalTitle')}</b>
+            <p>{t('guide.finalText', { n: FIRST_SOLUTION.length })}</p>
           </div>
           <div className="guide-card-actions">
             <button type="button" className="guide-primary" onClick={() => setCelebrate(false)}>
-              Inizia a giocare
+              {t('guide.play')}
             </button>
           </div>
         </div>
@@ -256,21 +254,21 @@ export function Guide() {
         ref={bubbleRef}
         style={{ left: pos?.left ?? 8, top: pos?.top ?? 8, visibility: pos ? 'visible' : 'hidden' }}
         role="region"
-        aria-label={`Guida interattiva, passo ${step.stepNumber} di ${TOTAL_STEPS}`}
+        aria-label={t('guide.aria', { step: step.stepNumber, total: TOTAL_STEPS })}
       >
         <div className="guide-card-head">
           <span className="guide-step">
-            Passo {step.stepNumber} di {TOTAL_STEPS}
+            {t('guide.step', { step: step.stepNumber, total: TOTAL_STEPS })}
           </span>
           <button
             type="button"
             className="guide-skip"
             onClick={() => {
               finishTutorial();
-              notify('Guida chiusa. Puoi riaprirla dalla guida in alto (?).', 'info');
+              notify(t('toast.guideClosed'), 'info');
             }}
-            aria-label="Salta la guida"
-            title="Salta la guida"
+            aria-label={t('guide.skipAria')}
+            title={t('guide.skipAria')}
           >
             <IconX size={14} />
           </button>

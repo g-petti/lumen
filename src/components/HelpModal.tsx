@@ -1,41 +1,14 @@
 import { useEffect, useRef } from 'react';
-import { useGame } from '../game/store';
+import {
+  actionCode,
+  condCode,
+  condContextLabel,
+  condOutcomeLabel,
+  procedureName,
+  toolLabel,
+} from '../game/blocks';
+import { useGame, useI18n } from '../game/store';
 import { IconCode, IconEdit, IconEye, IconHelp, IconSpark, IconTarget, IconX } from './Icons';
-
-interface Shortcut {
-  keys: string[];
-  label: string;
-}
-
-const SHORTCUTS: Shortcut[] = [
-  { keys: ['Ctrl', 'Invio'], label: 'Esegui, metti in pausa o riprendi' },
-  { keys: ['P'], label: 'Mostra o nascondi Python' },
-  { keys: ['Esc'], label: 'Chiude la finestra, il riepilogo o annulla un trascinamento' },
-  { keys: ['+'], label: 'Ingrandisce il testo (anche =)' },
-  { keys: ['−'], label: 'Riduce il testo' },
-  { keys: ['Trascina'], label: 'Sposta un blocco nel programma o aggiungine uno dalla palette' },
-  { keys: ['Sul cestino'], label: 'Trascina un blocco del programma sul cestino in alto per eliminarlo' },
-  { keys: ['Alt', '↑ / ↓'], label: 'Sposta il blocco selezionato' },
-  { keys: ['Canc'], label: 'Elimina il blocco selezionato (come trascinarlo sul cestino)' },
-];
-
-const BLOCK_HELP: { name: string; text: string }[] = [
-  { name: 'Avanti', text: 'sposta la sonda di una cella nella direzione in cui guarda.' },
-  { name: 'Accendi', text: 'accende il faro spento sotto la sonda.' },
-  { name: 'Gira a destra / Gira a sinistra', text: 'ruotano la sonda di 90° verso destra o sinistra.' },
-  { name: 'Ripeti N', text: 'esegue i blocchi interni N volte (da 1 a 10).' },
-  { name: 'Se condizione', text: 'esegue il corpo solo quando la condizione scelta è vera.' },
-  { name: 'Finché condizione', text: 'ripete il corpo finché la condizione scelta resta vera.' },
-  { name: 'Procedura', text: 'definisce il gesto «Passo»; una sola per settore, prima delle chiamate.' },
-  { name: 'Passo', text: 'richiama la procedura ogni volta che serve.' },
-];
-
-const SENSOR_HELP: { name: string; text: string }[] = [
-  { name: 'davanti · libero', text: 'la cella davanti alla sonda esiste (non c’è il bordo).' },
-  { name: 'davanti · bloccato', text: 'davanti c’è il bordo: la sonda non può avanzare.' },
-  { name: 'il faro · c’è', text: 'sotto la sonda c’è un faro ancora spento.' },
-  { name: 'il faro · non c’è', text: 'sotto la sonda non c’è un faro spento (o è già acceso).' },
-];
 
 export function HelpModal() {
   const closeModal = useGame((state) => state.closeModal);
@@ -44,11 +17,68 @@ export function HelpModal() {
   const openModal = useGame((state) => state.openModal);
   const restartTutorial = useGame((state) => state.restartTutorial);
   const dialogRef = useRef<HTMLDivElement | null>(null);
+  const { lang, t } = useI18n();
 
   useEffect(() => {
     const timer = window.setTimeout(() => dialogRef.current?.focus(), 40);
     return () => window.clearTimeout(timer);
   }, []);
+
+  const enterKey = t('key.enter');
+  const deleteKey = t('key.del');
+
+  const shortcuts: { keys: string[]; label: string }[] = [
+    { keys: ['Ctrl', enterKey], label: t('help.sc.run') },
+    { keys: ['P'], label: t('help.sc.python') },
+    { keys: ['Esc'], label: t('help.sc.esc') },
+    { keys: ['+'], label: t('help.sc.zoomIn') },
+    { keys: ['−'], label: t('help.sc.zoomOut') },
+    { keys: [t('key.drag')], label: t('help.sc.drag') },
+    { keys: [t('key.ontoBin')], label: t('help.sc.trash') },
+    { keys: ['Alt', '↑ / ↓'], label: t('help.sc.move') },
+    { keys: [deleteKey], label: t('help.sc.del') },
+  ];
+
+  const procedureLabel = lang === 'en' ? 'Step' : 'Passo';
+
+  const blockHelp: { name: string; text: string }[] = [
+    { name: toolLabel('avanti', lang), text: t('help.block.avanti', { code: actionCode('avanti', lang) }) },
+    { name: toolLabel('accendi', lang), text: t('help.block.accendi', { code: actionCode('accendi', lang) }) },
+    {
+      name: `${toolLabel('gira_a_destra', lang)} / ${toolLabel('gira_a_sinistra', lang)}`,
+      text: t('help.block.turn'),
+    },
+    { name: `${toolLabel('repeat', lang)} N`, text: t('help.block.repeat') },
+    {
+      name: `${toolLabel('if', lang)} ${t('help.block.ifName')}`,
+      text: t('help.block.if', { code: condCode('davanti_libero', lang) }),
+    },
+    {
+      name: `${toolLabel('while', lang)} ${t('help.block.ifName')}`,
+      text: t('help.block.while'),
+    },
+    { name: toolLabel('def', lang), text: t('help.block.def', { proc: procedureLabel, name: procedureName(lang) }) },
+    { name: toolLabel('call', lang), text: t('help.block.call', { name: procedureName(lang) }) },
+  ];
+
+  const sensorHelp: { name: string; text: string }[] = [
+    {
+      name: `${condContextLabel('davanti', lang)} · ${condOutcomeLabel('libero', lang)}`,
+      text: t('help.sensor.clear'),
+    },
+    {
+      name: `${condContextLabel('davanti', lang)} · ${condOutcomeLabel('bloccato', lang)}`,
+      text: t('help.sensor.blocked'),
+    },
+    {
+      name: `${condContextLabel('faro', lang)} · ${condOutcomeLabel('presente', lang)}`,
+      text: t('help.sensor.on'),
+    },
+    {
+      name: `${condContextLabel('faro', lang)} · ${condOutcomeLabel('assente', lang)}`,
+      text: t('help.sensor.off'),
+    },
+  ];
 
   return (
     <div
@@ -60,11 +90,11 @@ export function HelpModal() {
       <div className="modal help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title" ref={dialogRef} tabIndex={-1}>
         <div className="modal-head">
           <div>
-            <div className="eyebrow">Guida rapida</div>
-            <h2 id="help-title">Come funziona LUMEN</h2>
+            <div className="eyebrow">{t('help.eyebrow')}</div>
+            <h2 id="help-title">{t('help.title')}</h2>
           </div>
           <div className="modal-head-right">
-            <button type="button" className="modal-close" onClick={closeModal} aria-label="Chiudi la guida" title="Chiudi (Esc)">
+            <button type="button" className="modal-close" onClick={closeModal} aria-label={t('help.closeAria')} title={t('common.closeEsc')}>
               <IconX size={17} />
             </button>
           </div>
@@ -73,25 +103,19 @@ export function HelpModal() {
         <div className="modal-body help-body">
           <section className="help-section">
             <h3>
-              <IconTarget size={16} /> In tre mosse
+              <IconTarget size={16} /> {t('help.s1.title')}
             </h3>
             <ol className="help-steps">
               <li>
-                <b>Componi.</b> Prendi un blocco dalla palette e <b>trascinalo</b> nel programma: una linea indica dove
-                verrà inserito, anche dentro Ripeti, Se, Finché e Procedura. In alternativa, tocca un blocco per
-                aggiungerlo in fondo. Per spostare un blocco trascinalo nel punto giusto; per eliminarlo trascinalo sul{' '}
-                <b>cestino in alto</b> (oppure selezionalo e premi <kbd>Canc</kbd>). Un clic sul cestino a riposo svuota
-                il programma, con conferma.
+                <b>{t('help.s1.build')}</b> {t('help.s1.li1a')} <b>{t('help.s1.li1b')}</b> {t('help.s1.li1c')}{' '}
+                <b>{t('help.s1.li1d')}</b> {t('help.s1.li1e')} <kbd>{deleteKey}</kbd>
+                {t('help.s1.li1f')}
               </li>
               <li>
-                <b>Esegui e osserva.</b> <code>Esegui</code> anima il programma, il pulsante con la barra lo avanza un
-                passo alla volta. Il blocco attivo e la riga Python si illuminano insieme.
+                <b>{t('help.s1.run')}</b> <code>{t('stage.run.run')}</code> {t('help.s1.li2')}
               </li>
               <li>
-                <b>Ottimizza.</b> Accendi tutti i fari. Meno blocchi usi, più stelle conquisti: 3★ entro il limite
-                indicato, 2★ entro il secondo, altrimenti 1★. Tutti i 33 settori sono sempre aperti: la mappa mostra
-                la <b>difficoltà</b> di ognuno, da <b>Base</b> a <b>Brutale</b> (i quattro rombi pieni, con
-                l’<b>etichetta Brutale</b> sulle card dei rompicapi).
+                <b>{t('help.s1.optimize')}</b> {t('help.s1.li3')}
               </li>
             </ol>
             <div className="help-guide-actions">
@@ -102,29 +126,25 @@ export function HelpModal() {
                   restartTutorial();
                 }}
               >
-                <IconTarget size={14} /> Rivedi la guida del settore 01
+                <IconTarget size={14} /> {t('help.review')}
               </button>
-              <span>Ricomincia il primo settore passo passo.</span>
+              <span>{t('help.reviewHint')}</span>
             </div>
           </section>
 
           <section className="help-section">
             <h3>
-              <IconCode size={16} /> Python a sola lettura
+              <IconCode size={16} /> {t('help.s2.title')}
             </h3>
-            <p>
-              Il pannello Python nasce dai blocchi e si aggiorna a ogni modifica: non si può scrivere. All’inizio è{' '}
-              <b>chiuso</b>: l’icona a forma di occhio in alto (o <kbd>P</kbd>) lo apre e lo richiude. Passando il mouse
-              su una riga si evidenzia il blocco collegato, e viceversa.
-            </p>
+            <p>{t('help.s2.body')}</p>
           </section>
 
           <section className="help-section">
             <h3>
-              <IconSpark size={16} /> Blocchi e sensori
+              <IconSpark size={16} /> {t('help.s3.title')}
             </h3>
             <div className="help-blocks">
-              {BLOCK_HELP.map((item) => (
+              {blockHelp.map((item) => (
                 <div className="help-block" key={item.name}>
                   <code>{item.name}</code>
                   <span>{item.text}</span>
@@ -132,30 +152,23 @@ export function HelpModal() {
               ))}
             </div>
             <div className="help-sensors">
-              {SENSOR_HELP.map((item) => (
+              {sensorHelp.map((item) => (
                 <div className="help-block" key={item.name}>
                   <code>{item.name}</code>
                   <span>{item.text}</span>
                 </div>
               ))}
             </div>
-            <p className="help-note">
-              Nei blocchi <b>Se</b> e <b>Finché</b> la condizione è una capsula di due parole: cosa guarda la sonda (
-              <b>davanti</b> o <b>il faro</b>) e cosa deve risultare (<b>libero</b>/<b>bloccato</b>, <b>c’è</b>/
-              <b>non c’è</b>). Si sceglie solo la parola che cambia; le altre restano fisse.
-            </p>
-            <p className="help-note">
-              Massimo 400 azioni e 4000 operazioni per programma; la procedura può richiamarsi al massimo 40 volte.
-              Su touch il trascinamento parte dal corpo del blocco, mentre si scorre trascinando le zone vuote.
-            </p>
+            <p className="help-note">{t('help.blocks.note')}</p>
+            <p className="help-note">{t('help.blocks.limits')}</p>
           </section>
 
           <section className="help-section">
             <h3>
-              <IconHelp size={16} /> Scorciatoie
+              <IconHelp size={16} /> {t('help.s4.title')}
             </h3>
             <div className="shortcut-grid">
-              {SHORTCUTS.map((item) => (
+              {shortcuts.map((item) => (
                 <div className="shortcut-row" key={item.label}>
                   <span>{item.label}</span>
                   <span className="shortcut-keys">
@@ -168,26 +181,15 @@ export function HelpModal() {
                 </div>
               ))}
             </div>
-            <p className="help-note">
-              I pannelli Blocchi e Python si ridimensionano trascinando la maniglia verticale; doppio clic la
-              ripristina. Progressi, bozze, larghezze e preferenze restano in questo browser.
-            </p>
+            <p className="help-note">{t('help.shortcuts.note')}</p>
           </section>
 
           <section className="help-section help-teacher">
             <div>
               <h3>
-                <IconEdit size={16} /> Per chi insegna
+                <IconEdit size={16} /> {t('help.teacher.title')}
               </h3>
-              <p>
-                I 33 settori sono in 5 mondi: Sequenza, Cicli, Sensori, Procedure e Sfide di trasferimento. I livelli
-                stanno in <code>public/levels.json</code> e si leggono a runtime. Con la <b>Modalità docente</b> (dalla
-                mappa) si apre l’<b>editor</b>: si modificano testi, storia, strumenti, griglia, difficoltà e si salva
-                una bozza locale o si esporta il JSON. In ogni mondo, dopo gli strumenti del capitolo, ci sono due
-                settori <b>Brutale</b>: veri rompicapi per chi vuole mettersi alla prova. Prima dell’<i>Anello finale</i>,
-                il mondo <b>Orizzonte di luce</b> propone sei sfide: <i>La doppia scalinata</i> (Tosta), <i>La spirale di
-                Ettore</i>, <i>Il serpentone</i>, <i>L’orologio a tre anelli</i> e <i>Il ricamo di L-07</i> (Brutale).
-              </p>
+              <p>{t('help.teacher.body')}</p>
             </div>
             <div className="help-teacher-actions">
               <button
@@ -196,33 +198,33 @@ export function HelpModal() {
                 role="switch"
                 aria-checked={teacherMode}
                 onClick={toggleTeacherMode}
-                title="Attiva la modalità docente"
+                title={t('help.teacher.toggleTitle')}
               >
                 <span className="switch" aria-hidden="true" />
                 <span>
-                  <b>Modalità docente</b>
-                  <em>{teacherMode ? 'attiva' : 'disattivata'}</em>
+                  <b>{t('picker.teacherMode')}</b>
+                  <em>{teacherMode ? t('help.teacher.on') : t('help.teacher.off')}</em>
                 </span>
               </button>
               {teacherMode && (
                 <button type="button" className="btn-primary small" onClick={() => openModal('editor')}>
-                  <IconEdit size={14} /> Apri editor
+                  <IconEdit size={14} /> {t('help.openEditor')}
                 </button>
               )}
             </div>
           </section>
 
           <p className="help-note help-eye-note">
-            <IconEye size={14} /> L’occhio in alto apre e chiude Python: nessun altro avviso.
+            <IconEye size={14} /> {t('help.eyeNote')}
           </p>
         </div>
 
         <div className="modal-foot">
           <span className="modal-hint">
-            <kbd>Esc</kbd> per chiudere
+            <kbd>Esc</kbd> {t('help.footEsc')}
           </span>
           <button type="button" className="btn-primary small" onClick={closeModal}>
-            Ho capito
+            {t('help.gotIt')}
           </button>
         </div>
       </div>

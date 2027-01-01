@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useI18n } from '../game/store';
 
 export interface ResizerProps {
   side: 'left' | 'right';
@@ -31,6 +32,7 @@ export function Resizer({
   onReset,
   onDraggingChange,
 }: ResizerProps) {
+  const { t } = useI18n();
   const dragRef = useRef<{ pointerId: number } | null>(null);
   const [dragging, setDragging] = useState(false);
   const draggingChangeRef = useRef(onDraggingChange);
@@ -107,7 +109,7 @@ export function Resizer({
       aria-valuemax={Math.round(max)}
       aria-valuenow={Math.round(value)}
       tabIndex={0}
-      title="Trascina per ridimensionare · doppio clic per ripristinare"
+      title={t('resizer.title')}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={endDrag}

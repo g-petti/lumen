@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { DIR_INFO, type ProbeState } from '../game/engine';
-import { WORLDS } from '../game/levels';
+import { DIR_INFO, dirLabel as dirName, type ProbeState } from '../game/engine';
+import { t, type Lang } from '../game/i18n';
+import { WORLDS, localizeWorld } from '../game/levels';
 import type { Dir, Level } from '../game/types';
 
 const HALF_W = 48;
@@ -157,7 +158,7 @@ export interface SceneProps {
   complete: boolean;
 }
 
-export function Scene({ level, probe, lit, complete }: SceneProps) {
+export function Scene({ level, probe, lit, complete, lang = 'it' }: SceneProps & { lang?: Lang }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [size, setSize] = useState({ w: 900, h: 560 });
 
@@ -181,7 +182,7 @@ export function Scene({ level, probe, lit, complete }: SceneProps) {
   }, []);
 
   const view = useAnimatedProbe(probe, level.id);
-  const world = WORLDS[level.world] ?? WORLDS[1]!;
+  const world = localizeWorld(WORLDS[level.world] ?? WORLDS[1]!, lang);
   const stars = useMemo(() => buildStars(hashString(level.id)), [level.id]);
 
   // ----- Layout: fit the platform in the available scene while keeping HUD space -----
@@ -233,12 +234,12 @@ export function Scene({ level, probe, lit, complete }: SceneProps) {
   ];
 
   const probePos = project(view.x, view.y);
-  const dirLabel = DIR_INFO[probe.dir].label;
+  const dirLabel = dirName(probe.dir, lang);
 
   const tileTopVariants = ['tileTopA', 'tileTopB', 'tileTopC'];
 
   return (
-    <div className={`scene-host${complete ? ' is-complete' : ''}`} ref={hostRef} aria-label={`Scena spaziale: piattaforma nel ${world.name}, sonda L-07 rivolta verso ${dirLabel.toLowerCase()}`} role="img">
+    <div className={`scene-host${complete ? ' is-complete' : ''}`} ref={hostRef} aria-label={t(lang, 'scene.aria', { world: world.name, dir: dirLabel.toLowerCase() })} role="img">
       <svg
         className="scene-svg"
         viewBox={`${viewX.toFixed(2)} ${viewY.toFixed(2)} ${viewW.toFixed(2)} ${viewH.toFixed(2)}`}

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { blockDisplayName, findBlock } from '../game/blocks';
+import { actionCode, blockDisplayName, findBlock } from '../game/blocks';
 import { getLevel } from '../game/levels';
 import { generatePython, tokenizePython } from '../game/python';
-import { EMPTY_PROGRAM, useGame } from '../game/store';
+import { EMPTY_PROGRAM, useGame, useI18n } from '../game/store';
 import { IconCode, IconLock } from './Icons';
 
 /** Two-digit prefix shown in the mini execution console. */
@@ -27,10 +27,11 @@ export function PythonPanel() {
   const selectBlock = useGame((state) => state.selectBlock);
   const hoverBlock = useGame((state) => state.hoverBlock);
   const hidden = useGame((state) => state.settings.pythonHidden);
+  const { lang, t } = useI18n();
 
   const level = getLevel(levelIndex);
   const program = programs[level.id] ?? EMPTY_PROGRAM;
-  const py = useMemo(() => generatePython(program), [program]);
+  const py = useMemo(() => generatePython(program, lang), [program, lang]);
 
   const frame = frames[frameIndex] ?? null;
   const lastFrame = frames.length > 0 ? frames[frames.length - 1] : null;
@@ -61,59 +62,60 @@ export function PythonPanel() {
     if (el) el.scrollTop = el.scrollHeight;
   }, [frameIndex, frames.length]);
 
-  let codeStateLabel = 'Sincronizzato';
+  let codeStateLabel = t('py.state.synced');
   let codeStateTone = 'ok';
   if (playback === 'running') {
-    codeStateLabel = 'In esecuzione';
+    codeStateLabel = t('py.state.running');
     codeStateTone = 'running';
   } else if (playback === 'paused') {
-    codeStateLabel = 'In pausa';
+    codeStateLabel = t('py.state.paused');
     codeStateTone = 'paused';
   } else if (playback === 'done') {
     if (lastFrame?.kind === 'success') {
-      codeStateLabel = 'Completato';
+      codeStateLabel = t('py.state.success');
       codeStateTone = 'success';
     } else if (lastFrame?.kind === 'error') {
-      codeStateLabel = 'Errore';
+      codeStateLabel = t('py.state.error');
       codeStateTone = 'error';
     } else {
-      codeStateLabel = 'Incompleto';
+      codeStateLabel = t('py.state.incomplete');
       codeStateTone = 'warn';
     }
   }
 
-  let consoleStateLabel = 'In attesa';
-  if (playback === 'running') consoleStateLabel = 'In esecuzione';
-  else if (playback === 'paused') consoleStateLabel = 'In pausa';
+  let consoleStateLabel = t('py.state.waiting');
+  if (playback === 'running') consoleStateLabel = t('py.state.running');
+  else if (playback === 'paused') consoleStateLabel = t('py.state.paused');
   else if (playback === 'done') {
-    if (lastFrame?.kind === 'success') consoleStateLabel = 'Completata';
-    else if (lastFrame?.kind === 'error') consoleStateLabel = 'Errore';
-    else consoleStateLabel = 'Incompleta';
+    if (lastFrame?.kind === 'success') consoleStateLabel = t('py.state.doneSuccess');
+    else if (lastFrame?.kind === 'error') consoleStateLabel = t('py.state.error');
+    else consoleStateLabel = t('py.state.doneIncomplete');
   }
 
   const activeRenderLabel = activeIsError
-    ? 'errore'
+    ? t('py.render.error')
     : frame?.kind === 'check'
-      ? 'verifica'
+      ? t('py.render.check')
       : frame?.kind === 'call'
-        ? 'chiamata'
+        ? t('py.render.call')
         : frame?.kind === 'def'
-          ? 'definizione'
-          : 'in esecuzione';
+          ? t('py.render.def')
+          : t('py.render.running');
 
   const codeLineCount = py.lines.filter((line) => !line.blank).length;
+  const linesLabel = (n: number) => t(n === 1 ? 'py.linesOne' : 'py.linesMany', { n });
 
   return (
     <aside
       className="panel python-panel"
       id="pythonPanel"
-      aria-label="Pannello Python (sola lettura)"
+      aria-label={t('py.panelAria')}
       aria-hidden={hidden || undefined}
       inert={hidden}
     >
       <div className="panel-head">
         <h2 className="panel-title">Python</h2>
-        <div className="readonly" title="Sola lettura: il codice è generato dai blocchi" aria-label="Sola lettura">
+        <div className="readonly" title={t('py.readonlyTitle')} aria-label={t('py.readonlyAria')}>
           <IconLock size={12} />
         </div>
       </div>
@@ -124,7 +126,7 @@ export function PythonPanel() {
             <span className="py-badge" aria-hidden="true">
               PY
             </span>
-            <span>missione_{String(level.sector).padStart(2, '0')}.py</span>
+            <span>{t('py.fileName', { n: String(level.sector).padStart(2, '0') })}</span>
           </div>
           <div className={`code-state tone-${codeStateTone}`}>
             <i aria-hidden="true" />
@@ -136,7 +138,7 @@ export function PythonPanel() {
           className="code-scroll"
           ref={codeScrollRef}
           tabIndex={hasProgram ? 0 : undefined}
-          aria-label="Codice Python generato (sola lettura)"
+          aria-label={t('py.codeAria')}
         >
           {hasProgram ? (
             <div className="code-body">
@@ -153,7 +155,7 @@ export function PythonPanel() {
                 const isError = isActive && activeIsError;
                 const isLinked = !isActive && line.blockId !== null && line.blockId === hoveredBlockId;
                 const isSelected = !isActive && line.blockId !== null && line.blockId === selectedBlockId;
-                const tokens = tokenizePython(line.text);
+                const tokens = tokenizePython(line.text, lang);
                 const cls = [
                   'cl',
                   isActive ? 'active' : '',
@@ -189,7 +191,7 @@ export function PythonPanel() {
                       ))}
                     </span>
                     {isActive && <span className="runmark">{activeRenderLabel}</span>}
-                    {isLinked && interactive && <span className="runmark linkmark">blocco collegato</span>}
+                    {isLinked && interactive && <span className="runmark linkmark">{t('py.linkedBlock')}</span>}
                   </div>
                 );
               })}
@@ -199,7 +201,7 @@ export function PythonPanel() {
               <div className="code-empty-icon" aria-hidden="true">
                 <IconCode size={20} />
               </div>
-              <b>Vuoto</b>
+              <b>{t('common.empty')}</b>
               <div className="code-ghost" aria-hidden="true">
                 <span>
                   <i className="tok-kw">for</i> <i className="tok-var">_</i> <i className="tok-kw">in</i>{' '}
@@ -210,13 +212,11 @@ export function PythonPanel() {
                 </span>
                 <span>
                   {'    '}
-                  <i className="tok-act">avanti</i>
-                  <i className="tok-pun">()</i>
+                  <i className="tok-act">{actionCode('avanti', lang)}</i>
                 </span>
                 <span>
                   {'    '}
-                  <i className="tok-act">accendi</i>
-                  <i className="tok-pun">()</i>
+                  <i className="tok-act">{actionCode('accendi', lang)}</i>
                 </span>
               </div>
             </div>
@@ -224,76 +224,76 @@ export function PythonPanel() {
         </div>
       </div>
 
-      <div className="map-card" aria-live="polite" aria-label="Corrispondenza tra blocco e riga Python">
+      <div className="map-card" aria-live="polite" aria-label={t('py.mapAria')}>
         {activeBlock && activeLine != null ? (
           <>
-            <span className={`map-block${activeIsError ? ' is-error' : ''}`} title={blockDisplayName(activeBlock)}>
-              <code>{blockDisplayName(activeBlock)}</code>
+            <span className={`map-block${activeIsError ? ' is-error' : ''}`} title={blockDisplayName(activeBlock, lang)}>
+              <code>{blockDisplayName(activeBlock, lang)}</code>
             </span>
             <span className="map-arrow" aria-hidden="true">
               →
             </span>
-            <span className="map-line">{activeIsError ? 'errore' : `riga ${activeLine}`}</span>
+            <span className="map-line">{activeIsError ? t('py.render.error') : t('py.line', { n: activeLine })}</span>
             <span className="map-text">
-              <b>{activeIsError ? 'Errore' : 'Blocco ↔ Python'}</b>
-              {activeIsError ? 'riga da correggere' : 'stessa istruzione'}
+              <b>{activeIsError ? t('py.state.error') : t('py.blockArrow')}</b>
+              {activeIsError ? t('py.errorLine') : t('py.sameInstr')}
             </span>
           </>
         ) : playback === 'done' && hasProgram ? (
           <>
             <span className="map-block map-block-muted">
-              <code>programma</code>
+              <code>{t('py.program')}</code>
             </span>
             <span className="map-arrow" aria-hidden="true">
               →
             </span>
-            <span className="map-line">{codeLineCount} righe</span>
+            <span className="map-line">{linesLabel(codeLineCount)}</span>
             <span className="map-text">
-              <b>{lastFrame?.kind === 'success' ? 'Completato' : 'Incompleto'}</b>
-              {codeLineCount} righe
+              <b>{lastFrame?.kind === 'success' ? t('py.state.success') : t('py.state.incomplete')}</b>
+              {linesLabel(codeLineCount)}
             </span>
           </>
         ) : hasProgram ? (
           <>
             <span className="map-block map-block-muted">
-              <code>{codeLineCount} righe</code>
+              <code>{linesLabel(codeLineCount)}</code>
             </span>
             <span className="map-arrow" aria-hidden="true">
               →
             </span>
             <span className="map-line">Python</span>
             <span className="map-text">
-              <b>Blocco ↔ Python</b>
-              avvia per collegarli
+              <b>{t('py.blockArrow')}</b>
+              {t('py.startToLink')}
             </span>
           </>
         ) : (
           <>
             <span className="map-block map-block-muted">
-              <code>in attesa</code>
+              <code>{t('py.waiting')}</code>
             </span>
             <span className="map-arrow" aria-hidden="true">
               →
             </span>
-            <span className="map-line">0 righe</span>
+            <span className="map-line">{linesLabel(0)}</span>
             <span className="map-text">
-              <b>Blocco ↔ Python</b>
+              <b>{t('py.blockArrow')}</b>
             </span>
           </>
         )}
       </div>
 
-      <section className="exec-card" aria-label="Console di esecuzione">
+      <section className="exec-card" aria-label={t('py.consoleAria')}>
         <div className="card-head">
-          <h4>Console</h4>
+          <h4>{t('py.console')}</h4>
           <span className={`console-state tone-${codeStateTone}`}>
             <i aria-hidden="true" />
             {consoleStateLabel}
           </span>
         </div>
-        <div className="log-scroll" ref={logScrollRef} tabIndex={0} aria-label="Registro dei passi eseguiti">
+        <div className="log-scroll" ref={logScrollRef} tabIndex={0} aria-label={t('py.logAria')}>
           {visibleLogs.length === 0 ? (
-            <div className="log-empty">Vuoto</div>
+            <div className="log-empty">{t('common.empty')}</div>
           ) : (
             <div className="log">
               {visibleLogs.map((entry) => {
@@ -307,7 +307,9 @@ export function PythonPanel() {
                   >
                     <span className="prompt">{logPrompt(entry.kind, entry.step, entry.countsAsStep)}</span>
                     <span className="log-msg">{entry.message}</span>
-                    {entry.line != null && entry.kind !== 'error' && <span className="log-line">riga {entry.line}</span>}
+                    {entry.line != null && entry.kind !== 'error' && (
+                      <span className="log-line">{t('py.line', { n: entry.line })}</span>
+                    )}
                   </div>
                 );
               })}
@@ -318,7 +320,7 @@ export function PythonPanel() {
           <div className="bar" aria-hidden="true">
             <span style={{ width: `${totalSteps > 0 ? Math.min(100, (stepNow / totalSteps) * 100) : 0}%` }} />
           </div>
-          <small>{totalSteps > 0 ? `${stepNow} / ${totalSteps} passi` : 'in attesa'}</small>
+          <small>{totalSteps > 0 ? t('py.steps', { done: stepNow, total: totalSteps }) : t('py.waiting')}</small>
         </div>
       </section>
     </aside>

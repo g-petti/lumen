@@ -618,6 +618,7 @@ describe('persistence', () => {
       pythonHidden: true,
       textScale: 1,
       speed: 1,
+      language: 'it',
     });
     expect(state.progress[LEVELS[0].id]).toEqual({ stars: 2, bestBlocks: 9, completed: true });
     // Runtime fields are never taken from storage.
@@ -977,5 +978,95 @@ describe('defensive loading of saved games', () => {
     await expect(useGame.persist.rehydrate()).resolves.not.toThrow();
     expect(programOf(useGame.getState())).toEqual([]);
     expect(useGame.getState().tutorialDone).toBe(false);
+  });
+});
+
+describe('language switching', () => {
+  it('keeps programs, stars and progress but clears the last run when switching language', () => {
+    useGame.setState({ levelIndex: 0 });
+    useGame.setState({ programs: { [LEVELS[0].id]: solution(0) } });
+    runToEnd();
+    const before = useGame.getState();
+    expect(before.playback).toBe('done');
+    expect(before.frames.length).toBeGreaterThan(0);
+    expect(before.progress[LEVELS[0].id]?.stars).toBeGreaterThan(0);
+    const progressBefore = structuredClone(before.progress);
+
+    useGame.getState().setLanguage('en');
+    const after = useGame.getState();
+    expect(after.settings.language).toBe('en');
+    expect(after.programs[LEVELS[0].id]).toEqual(before.programs[LEVELS[0].id]);
+    expect(after.progress).toEqual(progressBefore);
+    expect(after.levelIndex).toBe(0);
+    expect(after.playback).toBe('idle');
+    expect(after.frames).toEqual([]);
+    expect(after.frameIndex).toBe(0);
+    expect(after.simulation).toBeNull();
+    expect(after.showCompletion).toBe(false);
+    expect(after.lastStars).toBe(0);
+    expect(after.selectedBlockId).toBeNull();
+    expect(after.hoveredBlockId).toBeNull();
+    // Switching to the language already active is a no-op.
+    useGame.getState().startRun();
+    expect(useGame.getState().playback).not.toBe('idle');
+    useGame.getState().setLanguage('en');
+    expect(useGame.getState().playback).not.toBe('idle');
+  });
+
+  it('persists the chosen language and restores it instead of re-detecting', async () => {
+    useGame.getState().setLanguage('en');
+    const saved = JSON.parse(memory.get(SAVE_KEY) as string);
+    expect(saved.state.settings.language).toBe('en');
+    // Simulate a reload: the store starts in Italian, then rehydrates the saved payload.
+    const raw = memory.get(SAVE_KEY) as string;
+    useGame.setState({ settings: { ...DEFAULT_SETTINGS, language: 'it' } });
+    memory.set(SAVE_KEY, raw);
+    await useGame.persist.rehydrate();
+    expect(useGame.getState().settings.language).toBe('en');
+    expect(useGame.getState().settings.speed).toBe(DEFAULT_SETTINGS.speed);
+  });
+
+  it('defaults old saves without a language to Italian and ignores invalid values', async () => {
+    memory.set(SAVE_KEY, JSON.stringify({ version: 1, state: { settings: { leftW: 400 } } }));
+    await useGame.persist.rehydrate();
+    expect(useGame.getState().settings.language).toBe('it');
+
+    memory.set(SAVE_KEY, JSON.stringify({ version: 2, state: { settings: { language: 'fr' } } }));
+    await useGame.persist.rehydrate();
+    expect(useGame.getState().settings.language).toBe('it');
+
+    memory.set(SAVE_KEY, JSON.stringify({ version: 2, state: { settings: { language: 'en' } } }));
+    await useGame.persist.rehydrate();
+    expect(useGame.getState().settings.language).toBe('en');
+  });
+
+  it('updates html lang, title and description when changing language', async () => {
+    const { applyDocumentLanguage } = await import('./store');
+    const meta = {
+      attrs: {} as Record<string, string>,
+      setAttribute(key: string, value: string) {
+        this.attrs[key] = value;
+      },
+    };
+    const fakeDocument = {
+      documentElement: { lang: 'it' },
+      title: '',
+      querySelector: (selector: string) => (selector === 'meta[name="description"]' ? meta : null),
+    };
+    Object.defineProperty(globalThis, 'document', { configurable: true, value: fakeDocument });
+    try {
+      applyDocumentLanguage('en');
+      expect(fakeDocument.documentElement.lang).toBe('en');
+      expect(fakeDocument.title).toBe('LUMEN');
+      const enDescription = meta.attrs.content;
+      expect(enDescription).toBeTruthy();
+      applyDocumentLanguage('it');
+      expect(fakeDocument.documentElement.lang).toBe('it');
+      expect(fakeDocument.title).toBe('LUMEN');
+      expect(meta.attrs.content).toBeTruthy();
+      expect(meta.attrs.content).not.toBe(enDescription);
+    } finally {
+      delete (globalThis as { document?: unknown }).document;
+    }
   });
 });

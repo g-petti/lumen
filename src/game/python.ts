@@ -1,4 +1,5 @@
-import { ACTION_CODE, COND_CODE } from './blocks';
+import { actionCode, condCode, procedureName } from './blocks';
+import { t, type Lang } from './i18n';
 import type { BlockNode, Program } from './types';
 
 export interface PyLine {
@@ -26,7 +27,7 @@ export interface PyProgram {
  * One block always maps to a deterministic line, which powers the live
  * block ↔ Python cross-highlighting.
  */
-export function generatePython(program: Program): PyProgram {
+export function generatePython(program: Program, lang: Lang = 'it'): PyProgram {
   const lines: Omit<PyLine, 'n'>[] = [];
   const lineOfBlock: Record<string, number> = {};
   const blockSpan: Record<string, { start: number; end: number }> = {};
@@ -59,7 +60,7 @@ export function generatePython(program: Program): PyProgram {
   };
 
   const emitBlock = (block: BlockNode, indent: number) => {
-    const startLine = push(indent, headerFor(block), block.id);
+    const startLine = push(indent, headerFor(block, lang), block.id);
     lineOfBlock[block.id] = startLine;
     blockSpan[block.id] = { start: startLine, end: startLine };
 
@@ -82,23 +83,24 @@ export function generatePython(program: Program): PyProgram {
   return { lines: finalLines, lineOfBlock, blockSpan, source };
 }
 
-function headerFor(block: BlockNode): string {
+function headerFor(block: BlockNode, lang: Lang): string {
+  const proc = procedureName(lang);
   switch (block.kind) {
     case 'avanti':
     case 'accendi':
     case 'gira_a_destra':
     case 'gira_a_sinistra':
-      return ACTION_CODE[block.kind];
+      return actionCode(block.kind, lang);
     case 'call':
-      return 'passo()';
+      return `${proc}()`;
     case 'def':
-      return 'def passo():';
+      return `${t(lang, 'proc.def')}:`;
     case 'repeat':
       return `for _ in range(${block.times ?? 1}):`;
     case 'if':
-      return `if ${COND_CODE[block.cond ?? 'su_faro']}:`;
+      return `if ${condCode(block.cond ?? 'su_faro', lang)}:`;
     case 'while':
-      return `while ${COND_CODE[block.cond ?? 'su_faro']}:`;
+      return `while ${condCode(block.cond ?? 'su_faro', lang)}:`;
     default:
       return '';
   }
@@ -112,11 +114,22 @@ export interface PyToken {
 }
 
 const KEYWORDS = new Set(['for', 'in', 'if', 'while', 'def', 'not', 'pass', 'and', 'or', 'else', 'elif', 'return']);
-const SENSORS = new Set(['su_faro', 'davanti_libero']);
-const ACTIONS = new Set(['avanti', 'accendi', 'gira_a_destra', 'gira_a_sinistra']);
+/** Both Italian and English generated identifiers are highlighted, whatever the active language is. */
+const SENSORS = new Set(['su_faro', 'davanti_libero', 'on_beacon', 'ahead_clear']);
+const ACTIONS = new Set([
+  'avanti',
+  'accendi',
+  'gira_a_destra',
+  'gira_a_sinistra',
+  'forward',
+  'light',
+  'turn_right',
+  'turn_left',
+]);
+const PROCEDURES = new Set(['passo', 'step']);
 
 /** Tiny Python tokenizer used only for syntax colouring in the read-only panel. */
-export function tokenizePython(text: string): PyToken[] {
+export function tokenizePython(text: string, _lang: Lang = 'it'): PyToken[] {
   const tokens: PyToken[] = [];
   const re = /(\s+)|(\d+)|([A-Za-z_]\w*)|([():\.,])|(.)/g;
   let match: RegExpExecArray | null;
@@ -137,7 +150,7 @@ export function tokenizePython(text: string): PyToken[] {
       else if (SENSORS.has(word)) cls = 'fn';
       else if (ACTIONS.has(word)) cls = 'act';
       else if (word === '_') cls = 'var';
-      else if (word === 'passo') cls = 'proc';
+      else if (PROCEDURES.has(word)) cls = 'proc';
       else if (nextChar === '(') cls = 'proc';
       tokens.push({ text: raw, cls });
     } else if (pun !== undefined) {
